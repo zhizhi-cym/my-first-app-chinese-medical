@@ -11,6 +11,7 @@ import {
   Award,
   Zap,
   Play,
+  Trophy,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { DailyGoalSettings, DailyRecord, HerbItem, UserStats } from '../types';
@@ -27,6 +28,7 @@ interface DailyDashboardProps {
   onStartStudy: () => void;
   onOpenSettings: () => void;
   onOpenLibrary: () => void;
+  onOpenChallenge?: () => void;
   allHerbsCount: number;
   masteredCount: number;
   currentModuleId?: string;
@@ -41,6 +43,7 @@ export const DailyDashboard: React.FC<DailyDashboardProps> = ({
   onStartStudy,
   onOpenSettings,
   onOpenLibrary,
+  onOpenChallenge,
   allHerbsCount,
   masteredCount,
   currentModuleId = 'herbs',
@@ -214,6 +217,39 @@ export const DailyDashboard: React.FC<DailyDashboardProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 2.5 Mixed TCM Challenge Entry Card */}
+      {onOpenChallenge && (
+        <div
+          onClick={onOpenChallenge}
+          className="bg-gradient-to-r from-amber-50/80 via-white to-teal-50/80 border border-amber-200/90 hover:border-emerald-400 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-pointer transition-all hover:shadow-md shadow-sm group"
+        >
+          <div className="flex items-center gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0 group-hover:scale-105 transition-transform">
+              <Trophy size={22} />
+            </div>
+            <div>
+              <div className="font-serif font-extrabold text-stone-900 text-base flex items-center gap-2">
+                <span>中医三科过关挑战</span>
+                <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
+                  12 关 + 每日试炼
+                </span>
+              </div>
+              <p className="text-xs text-stone-600 mt-0.5">
+                🌿 中药 + 🍵 方剂 + 📍 针灸穴位 混合闯关 · 含红心体力、连击与三科连线配对
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-xs transition-colors shrink-0 cursor-pointer"
+          >
+            <span>进入闯关</span>
+            <ArrowRight size={15} />
+          </button>
+        </div>
+      )}
 
       {/* 3. Streak & Statistics Bar */}
       <div className="bg-white border border-stone-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">

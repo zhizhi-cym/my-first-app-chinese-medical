@@ -343,16 +343,7 @@ export const Flashcard: React.FC<FlashcardProps> = ({
             )}
           </div>
 
-          {/* Bottom Flip Reminder */}
-          <div className="text-center pt-2 border-t border-stone-200">
-            <p className="text-xs text-stone-500 flex items-center justify-center gap-1.5">
-              <span>点击卡片或按</span>
-              <kbd className="px-2 py-0.5 rounded bg-stone-100 border border-stone-300 text-[11px] text-stone-700 font-mono font-bold">
-                Space 空格键
-              </kbd>
-              <span>查看答案</span>
-            </p>
-          </div>
+          <div className="h-2" />
         </div>
 
         {/* ================= BACK SIDE (Answer) ================= */}
@@ -888,10 +879,6 @@ export const Flashcard: React.FC<FlashcardProps> = ({
             )
           )}
 
-          {/* Bottom Feedback prompt */}
-          <div className="text-center pt-1.5 border-t border-stone-200 text-[11px] text-stone-500">
-            请在下方选择记忆反馈，自动规划下次复习时间 ⬇️
-          </div>
         </div>
       </motion.div>
     </div>

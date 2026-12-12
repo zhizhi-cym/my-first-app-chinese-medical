@@ -7,6 +7,7 @@ import { FormulaLibrary } from './components/FormulaLibrary';
 import { AcupointLibrary } from './components/AcupointLibrary';
 import { FormulaWalkman } from './components/FormulaWalkman';
 import { CheckInCalendar } from './components/CheckInCalendar';
+import { ChallengeArena } from './components/ChallengeArena';
 import { GoalSettingsModal } from './components/GoalSettingsModal';
 import { CheckInCelebrationModal } from './components/CheckInCelebrationModal';
 import { HERB_DATABASE } from './data/herbs';
@@ -38,7 +39,7 @@ import { getTodayString } from './utils/date';
 
 export default function App() {
   const [currentModuleId, setCurrentModuleId] = useState<TCMModuleId>('herbs');
-  const [activeTab, setActiveTab] = useState<'dashboard' | 'library' | 'walkman' | 'calendar' | 'study'>('dashboard');
+  const [activeTab, setActiveTab] = useState<'dashboard' | 'challenge' | 'library' | 'walkman' | 'calendar' | 'study'>('dashboard');
   const [progressMap, setProgressMap] = useState<Record<string, CardProgress>>(() => loadCardProgress('herbs'));
   const [userStats, setUserStats] = useState<UserStats>(() => loadUserStats());
   const [goalSettings, setGoalSettings] = useState<DailyGoalSettings>(() => loadDailyGoal());
@@ -235,10 +236,15 @@ export default function App() {
             onStartStudy={handleStartStudy}
             onOpenSettings={() => setIsSettingsOpen(true)}
             onOpenLibrary={() => setActiveTab('library')}
+            onOpenChallenge={() => setActiveTab('challenge')}
             allHerbsCount={currentDataset.length}
             masteredCount={masteredCount}
             currentModuleId={currentModuleId}
           />
+        )}
+
+        {activeTab === 'challenge' && (
+          <ChallengeArena onStatsUpdated={(stats) => setUserStats(stats)} />
         )}
 
         {activeTab === 'study' && (

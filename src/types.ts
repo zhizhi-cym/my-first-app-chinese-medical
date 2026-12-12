@@ -147,3 +147,19 @@ export interface StudySessionState {
   newLearnedInSessionCount: number;
   completedThisSession: boolean;
 }
+
+export interface ChallengeStageRecord {
+  stageId: number;
+  stars: number; // 1 | 2 | 3
+  bestAccuracy: number; // 0-100
+  completedCount: number;
+  lastPlayedAt: string;
+}
+
+export interface ChallengeProgress {
+  unlockedStageId: number; // 1..12
+  stages: Record<number, ChallengeStageRecord>;
+  totalChallengesCleared: number;
+  dailyMixClearedCount: number;
+}
+

@@ -1,12 +1,12 @@
 import React from 'react';
-import { BookOpen, Sparkles, Volume2, VolumeX, Settings, Search, Calendar, Headphones } from 'lucide-react';
+import { BookOpen, Sparkles, Volume2, VolumeX, Settings, Search, Calendar, Headphones, Trophy } from 'lucide-react';
 import { StreakFlame } from './StreakFlame';
 import { TCMModuleId, UserStats } from '../types';
 import { sound } from '../utils/sound';
 
 interface NavbarProps {
-  activeTab: 'dashboard' | 'library' | 'walkman' | 'calendar' | 'settings';
-  setActiveTab: (tab: 'dashboard' | 'library' | 'walkman' | 'calendar' | 'settings') => void;
+  activeTab: 'dashboard' | 'challenge' | 'library' | 'walkman' | 'calendar' | 'settings';
+  setActiveTab: (tab: 'dashboard' | 'challenge' | 'library' | 'walkman' | 'calendar' | 'settings') => void;
   stats: UserStats;
   currentModuleId: TCMModuleId;
   isCheckedInToday: boolean;
@@ -115,11 +115,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Center Nav tabs: 今日任务 | 数据库/搜索 | 随身听 | 打卡日历 */}
+        {/* Center Nav tabs: 今日任务 | 闯关挑战 | 数据库/搜索 | 随身听 | 打卡日历 */}
         <nav className="hidden sm:flex items-center gap-1 bg-stone-100/90 p-1 rounded-xl border border-stone-200">
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'dashboard'
                 ? 'bg-emerald-600 text-white shadow-sm font-bold'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-white'
@@ -130,8 +130,20 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
 
           <button
+            onClick={() => setActiveTab('challenge')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+              activeTab === 'challenge'
+                ? 'bg-emerald-600 text-white shadow-sm font-bold'
+                : 'text-stone-600 hover:text-stone-900 hover:bg-white'
+            }`}
+          >
+            <Trophy size={15} className={activeTab === 'challenge' ? 'text-white' : 'text-amber-600'} />
+            <span>闯关挑战</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('library')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'library'
                 ? 'bg-emerald-600 text-white shadow-sm font-bold'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-white'
@@ -149,7 +161,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab('walkman')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'walkman'
                 ? 'bg-amber-600 text-white shadow-sm font-bold'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-white'
@@ -161,7 +173,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab('calendar')}
-            className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               activeTab === 'calendar'
                 ? 'bg-emerald-600 text-white shadow-sm font-bold'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-white'
@@ -218,7 +230,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       </div>
 
       {/* Mobile Bottom Tab Bar */}
-      <div className="sm:hidden grid grid-cols-4 border-t border-stone-200 bg-white text-xs text-center font-medium shadow-sm">
+      <div className="sm:hidden grid grid-cols-5 border-t border-stone-200 bg-white text-xs text-center font-medium shadow-sm">
         <button
           onClick={() => setActiveTab('dashboard')}
           className={`py-2 flex flex-col items-center gap-0.5 ${
@@ -229,13 +241,22 @@ export const Navbar: React.FC<NavbarProps> = ({
           <span className="text-[11px]">任务</span>
         </button>
         <button
+          onClick={() => setActiveTab('challenge')}
+          className={`py-2 flex flex-col items-center gap-0.5 ${
+            activeTab === 'challenge' ? 'text-emerald-600 font-bold' : 'text-stone-500'
+          }`}
+        >
+          <Trophy size={16} className={activeTab === 'challenge' ? 'text-emerald-600' : 'text-amber-600'} />
+          <span className="text-[11px]">闯关</span>
+        </button>
+        <button
           onClick={() => setActiveTab('library')}
           className={`py-2 flex flex-col items-center gap-0.5 ${
             activeTab === 'library' ? 'text-emerald-600 font-bold' : 'text-stone-500'
           }`}
         >
           <Search size={16} />
-          <span className="text-[11px]">搜索</span>
+          <span className="text-[11px]">检索</span>
         </button>
         <button
           onClick={() => setActiveTab('walkman')}

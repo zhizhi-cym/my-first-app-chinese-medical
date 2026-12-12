@@ -1,4 +1,4 @@
-import { CardProgress, DailyGoalSettings, DailyRecord, ExpReward, TCMModuleId, UserStats } from '../types';
+import { CardProgress, ChallengeProgress, DailyGoalSettings, DailyRecord, ExpReward, TCMModuleId, UserStats } from '../types';
 import { addDays, getDaysDiff, getTodayString } from './date';
 
 const STORAGE_KEYS = {
@@ -12,6 +12,7 @@ const STORAGE_KEYS = {
   FORMULA_CUSTOM_HERBS: 'tcm_formula_custom_herbs_v1',
   HERB_NOTES: 'tcm_herb_notes_v1',
   ACUPOINT_NOTES: 'tcm_acupoint_notes_v1',
+  CHALLENGE_PROGRESS: 'tcm_mixed_challenge_progress_v1',
 };
 
 export function getCardProgressStorageKey(moduleId: TCMModuleId = 'herbs'): string {
@@ -394,5 +395,48 @@ export function saveNoteForModule(id: string, note: string, moduleId: TCMModuleI
   if (moduleId === 'acupoints') return saveAcupointNote(id, note);
   return saveHerbNote(id, note);
 }
+
+export const DEFAULT_CHALLENGE_PROGRESS: ChallengeProgress = {
+  unlockedStageId: 1,
+  stages: {},
+  totalChallengesCleared: 0,
+  dailyMixClearedCount: 0,
+};
+
+export function loadChallengeProgress(): ChallengeProgress {
+  try {
+    const data = localStorage.getItem(STORAGE_KEYS.CHALLENGE_PROGRESS);
+    if (!data) return DEFAULT_CHALLENGE_PROGRESS;
+    const parsed = JSON.parse(data) as Partial<ChallengeProgress>;
+    return {
+      unlockedStageId: Math.max(1, parsed.unlockedStageId || 1),
+      stages: parsed.stages || {},
+      totalChallengesCleared: parsed.totalChallengesCleared || 0,
+      dailyMixClearedCount: parsed.dailyMixClearedCount || 0,
+    };
+  } catch (e) {
+    console.error('Failed to load challenge progress:', e);
+    return DEFAULT_CHALLENGE_PROGRESS;
+  }
+}
+
+export function saveChallengeProgress(progress: ChallengeProgress): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.CHALLENGE_PROGRESS, JSON.stringify(progress));
+  } catch (e) {
+    console.error('Failed to save challenge progress:', e);
+  }
+}
+
+export function awardChallengeXp(xpEarned: number): UserStats {
+  const currentStats = loadUserStats();
+  const updated: UserStats = {
+    ...currentStats,
+    xp: currentStats.xp + Math.max(0, xpEarned),
+  };
+  saveUserStats(updated);
+  return updated;
+}
+
 
 
