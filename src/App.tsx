@@ -242,7 +242,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#fcfbf9] text-stone-850 font-sans selection:bg-emerald-600 selection:text-white flex flex-col justify-between">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#fcfbf9] text-stone-850 font-sans selection:bg-emerald-600 selection:text-white flex flex-col justify-between">
       {/* Navigation Header */}
       <Navbar
         activeTab={activeTab === 'study' ? 'dashboard' : activeTab}
