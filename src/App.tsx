@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { Search, NotebookPen } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { DailyDashboard } from './components/DailyDashboard';
 import { StudySession } from './components/StudySession';
@@ -10,6 +11,7 @@ import { CheckInCalendar } from './components/CheckInCalendar';
 import { ChallengeArena } from './components/ChallengeArena';
 import { GoalSettingsModal } from './components/GoalSettingsModal';
 import { CheckInCelebrationModal } from './components/CheckInCelebrationModal';
+import { QuickSearchNotesDrawer } from './components/QuickSearchNotesDrawer';
 import { HERB_DATABASE } from './data/herbs';
 import { FORMULA_DATABASE } from './data/formulas';
 import { ACUPOINT_DATABASE } from './data/acupoints';
@@ -31,6 +33,7 @@ import {
   loadDailyRecords,
   loadSoundEnabled,
   saveSoundEnabled,
+  loadQuickNotes,
   performDailyCheckIn,
   DEFAULT_DAILY_GOAL,
   DEFAULT_USER_STATS,
@@ -58,9 +61,16 @@ export default function App() {
     return HERB_DATABASE;
   }, [currentModuleId]);
 
-  // Modals
+  // Modals & Quick Search/Notes Workbench
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isCelebrationOpen, setIsCelebrationOpen] = useState(false);
+  const [isQuickDrawerOpen, setIsQuickDrawerOpen] = useState(false);
+  const [quickDrawerInitialPanel, setQuickDrawerInitialPanel] = useState<
+    'search' | 'notes'
+  >('search');
+  const [quickNotesCount, setQuickNotesCount] = useState<number>(
+    () => loadQuickNotes().length
+  );
   const [celebrationData, setCelebrationData] = useState({
     sessionMinutes: 0,
     newCount: 0,
@@ -227,6 +237,7 @@ export default function App() {
     setUserStats(DEFAULT_USER_STATS);
     setGoalSettings(DEFAULT_DAILY_GOAL);
     setDailyRecords({});
+    setQuickNotesCount(0);
     setActiveTab('dashboard');
   }, []);
 
@@ -248,6 +259,15 @@ export default function App() {
         onToggleSound={handleToggleSound}
         onOpenSettings={() => setIsSettingsOpen(true)}
         onSelectModule={(id) => setCurrentModuleId(id)}
+        onOpenQuickSearch={() => {
+          setQuickDrawerInitialPanel('search');
+          setIsQuickDrawerOpen(true);
+        }}
+        onOpenQuickNotes={() => {
+          setQuickDrawerInitialPanel('notes');
+          setIsQuickDrawerOpen(true);
+        }}
+        notesCount={quickNotesCount}
       />
 
       {/* Main Content Area */}
@@ -360,6 +380,48 @@ export default function App() {
         newCardsLearned={celebrationData.newCount}
         reviewCardsDone={celebrationData.reviewCount}
         onContinueStudy={handleStartStudy}
+      />
+
+      {/* Floating Bottom-Right Quick Magnifying-Glass Search & Notes Dock */}
+      <div className="fixed bottom-5 right-4 sm:right-6 z-40 flex flex-col gap-2.5">
+        <button
+          type="button"
+          onClick={() => {
+            setQuickDrawerInitialPanel('search');
+            setIsQuickDrawerOpen(true);
+          }}
+          className="w-12 h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-lg border-b-2 border-emerald-800 flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          title="放大镜查疑搜索（站内/内部浏览器/外部浏览器）"
+          aria-label="打开放大镜查疑搜索"
+        >
+          <Search size={20} />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setQuickDrawerInitialPanel('notes');
+            setIsQuickDrawerOpen(true);
+          }}
+          className="relative w-12 h-12 rounded-2xl bg-white hover:bg-amber-50 text-amber-800 shadow-lg border border-amber-300 flex items-center justify-center transition-all hover:scale-105 active:scale-95 cursor-pointer"
+          title="学习笔记区"
+          aria-label="打开学习笔记区"
+        >
+          <NotebookPen size={20} />
+          {quickNotesCount > 0 && (
+            <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-amber-600 text-white text-[10px] font-mono font-bold flex items-center justify-center shadow-xs">
+              {quickNotesCount > 99 ? '99+' : quickNotesCount}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* Quick Search & Study Notes Workbench Modal */}
+      <QuickSearchNotesDrawer
+        isOpen={isQuickDrawerOpen}
+        initialPanel={quickDrawerInitialPanel}
+        onClose={() => setIsQuickDrawerOpen(false)}
+        onNotesCountChange={setQuickNotesCount}
       />
     </div>
   );

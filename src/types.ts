@@ -170,3 +170,14 @@ export interface ChallengeProgress {
   };
 }
 
+export interface StudyQuickNote {
+  id: string;
+  title: string;
+  content: string;
+  tag: 'herbs' | 'formulas' | 'acupoints' | 'general';
+  sourceQuery?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+

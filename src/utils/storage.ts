@@ -1,4 +1,4 @@
-import { CardProgress, ChallengeProgress, DailyGoalSettings, DailyRecord, ExpReward, TCMModuleId, UserStats } from '../types';
+import { CardProgress, ChallengeProgress, DailyGoalSettings, DailyRecord, ExpReward, StudyQuickNote, TCMModuleId, UserStats } from '../types';
 import { addDays, getDaysDiff, getTodayString } from './date';
 
 const STORAGE_KEYS = {
@@ -13,6 +13,7 @@ const STORAGE_KEYS = {
   HERB_NOTES: 'tcm_herb_notes_v1',
   ACUPOINT_NOTES: 'tcm_acupoint_notes_v1',
   CHALLENGE_PROGRESS: 'tcm_mixed_challenge_progress_v1',
+  QUICK_STUDY_NOTES: 'tcm_quick_study_notes_v1',
 };
 
 export function getCardProgressStorageKey(moduleId: TCMModuleId = 'herbs'): string {
@@ -459,6 +460,27 @@ export function awardChallengeXp(xpEarned: number): UserStats {
   saveUserStats(updated);
   return updated;
 }
+
+export function loadQuickNotes(): StudyQuickNote[] {
+  try {
+    const data = localStorage.getItem(STORAGE_KEYS.QUICK_STUDY_NOTES);
+    if (!data) return [];
+    const parsed = JSON.parse(data);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    console.error('Failed to load quick study notes:', e);
+    return [];
+  }
+}
+
+export function saveQuickNotes(notes: StudyQuickNote[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.QUICK_STUDY_NOTES, JSON.stringify(notes));
+  } catch (e) {
+    console.error('Failed to save quick study notes:', e);
+  }
+}
+
 
 
 

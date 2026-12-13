@@ -137,12 +137,6 @@ function cleanText(raw?: string): string {
     .trim();
 }
 
-function truncateText(text: string, maxLen: number): string {
-  const cleaned = cleanText(text);
-  if (cleaned.length <= maxLen) return cleaned;
-  return cleaned.slice(0, maxLen).replace(/[，、；：。,.]+$/, '') + '…';
-}
-
 function maskNameInText(text: string, name: string): string {
   let result = cleanText(text);
   const parts = name
@@ -280,12 +274,12 @@ function buildHerbSingle(
   }
 
   if (mode === 1) {
-    const correctLabel = truncateText(target.efficacy, 32);
+    const correctLabel = cleanText(target.efficacy);
     const distractors = pickHardDistractors(
       target,
       HERB_DATABASE,
       correctLabel,
-      (h) => truncateText(h.efficacy, 32),
+      (h) => cleanText(h.efficacy),
       3
     );
     const { options, correctIndex } = buildOptions(correctLabel, distractors);
@@ -383,7 +377,7 @@ function buildFormulaSingle(
       subject: 'formulas',
       badge: '🍵 辨证论治 · 证候选方',
       prompt: '临床见以下病证，最宜选用哪首名方？',
-      contextBox: truncateText(indicationStr, 68),
+      contextBox: cleanText(indicationStr),
       options,
       correctIndex,
       explanationTitle: `${target.name}${target.source ? ` · ${target.source}` : ''}`,
@@ -392,19 +386,17 @@ function buildFormulaSingle(
     };
   }
 
-  const correctLabel = truncateText(
-    indicationStr || `${target.category} · ${target.subCategory}`,
-    34
+  const correctLabel = cleanText(
+    indicationStr || `${target.category} · ${target.subCategory}`
   );
   const distractors = pickHardDistractors(
     target,
     FORMULA_DATABASE,
     correctLabel,
     (f) =>
-      truncateText(
+      cleanText(
         (Array.isArray(f.indications) ? f.indications.join('；') : f.efficacy) ||
-          `${f.category} · ${f.subCategory}`,
-        34
+          `${f.category} · ${f.subCategory}`
       ),
     3
   );
@@ -448,7 +440,7 @@ function buildAcupointSingle(
       subject: 'acupoints',
       badge: '📍 经穴精定位 · 同经易混',
       prompt: '精准取穴：以下体表解剖定位属于哪个穴位？',
-      contextBox: truncateText(locationClean, 90),
+      contextBox: locationClean,
       subHint: target.specialProperties
         ? `特定穴线索：${target.specialProperties}`
         : `区域：${target.subCategory}`,
@@ -489,7 +481,7 @@ function buildAcupointSingle(
   const clueSource = target.mnemonic
     ? `歌诀：${maskNameInText(target.mnemonic, target.name)}`
     : target.specialProperties
-    ? `特定穴：${target.specialProperties}；位置：${truncateText(locationClean, 48)}`
+    ? `特定穴：${target.specialProperties}；位置：${locationClean}`
     : locationClean;
   const distractors = pickHardDistractors(
     target,
@@ -867,7 +859,7 @@ function buildTrueFalseQuestion(
         subject: 'formulas',
         badge: '🍵 方剂辨误 · 精准判断',
         prompt: '判断下列方剂知识点表述是否正确：',
-        statement: `名方「${target.name}」属${target.category}（${target.subCategory}），临床主治：${truncateText(ind, 48)}。`,
+        statement: `名方「${target.name}」属${target.category}（${target.subCategory}），临床主治：${cleanText(ind)}。`,
         isTrue: true,
         explanationTitle: `表述正确 · ${target.name}`,
         explanationBody: `【完整方歌】${cleanText(target.mnemonic)}`,
@@ -892,7 +884,7 @@ function buildTrueFalseQuestion(
       subject: 'formulas',
       badge: '🍵 方剂辨误 · 证候排雷',
       prompt: '判断下列方剂知识点表述是否正确：',
-      statement: `名方「${target.name}」的临床主治证候为：${truncateText(donorInd, 48)}。`,
+      statement: `名方「${target.name}」的临床主治证候为：${cleanText(donorInd)}。`,
       isTrue: false,
       explanationTitle: `表述有误 · 证方错配`,
       explanationBody: `题干主治实为「${trapDonor.name}」所治！「${target.name}」的真正主治是：${ind}。`,
@@ -911,7 +903,7 @@ function buildTrueFalseQuestion(
       subject: 'acupoints',
       badge: '📍 腧穴辨误 · 精准判断',
       prompt: '判断下列针灸穴位定位与归经是否正确：',
-      statement: `穴位「${target.name}」归属${target.category}，定位为：${truncateText(loc, 58)}。`,
+      statement: `穴位「${target.name}」归属${target.category}，定位为：${loc}。`,
       isTrue: true,
       explanationTitle: `表述正确 · ${target.name} (${target.code || target.category})`,
       explanationBody: `${target.specialProperties ? `【特定穴】${target.specialProperties} ｜ ` : ''}【定位】${loc}`,
@@ -1026,7 +1018,7 @@ function buildMixedMatchQuestion(
     left: string,
     right: string
   ) => {
-    const cleanRight = truncateText(right, 22);
+    const cleanRight = cleanText(right);
     if (!left || !cleanRight || usedRight.has(cleanRight)) return;
     usedRight.add(cleanRight);
     pairs.push({ id, itemId, subject, left, right: cleanRight });
@@ -1060,9 +1052,8 @@ function buildMixedMatchQuestion(
       'acupoints',
       pickedAcupoints[0].name,
       pickedAcupoints[0].specialProperties ||
-        truncateText(
-          pickedAcupoints[0].locationText || pickedAcupoints[0].category,
-          22
+        cleanText(
+          pickedAcupoints[0].locationText || pickedAcupoints[0].category
         )
     );
   }
@@ -1274,8 +1265,7 @@ function buildMasteredMatchQuestion(
       subject: 'acupoints',
       left: a.name,
       right:
-        a.specialProperties ||
-        truncateText(a.locationText || a.category, 22),
+        a.specialProperties || cleanText(a.locationText || a.category),
     });
   });
 
@@ -1286,7 +1276,7 @@ function buildMasteredMatchQuestion(
 
   for (const c of shuffled) {
     if (pairs.length >= 4) break;
-    const cleanRight = truncateText(c.right, 22);
+    const cleanRight = cleanText(c.right);
     if (!c.left || !cleanRight) continue;
     if (usedLeft.has(c.left) || usedRight.has(cleanRight)) continue;
     usedLeft.add(c.left);

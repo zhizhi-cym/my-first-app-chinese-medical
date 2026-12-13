@@ -2054,22 +2054,28 @@ const SingleChoiceBody: React.FC<SingleChoiceBodyProps> = ({
   checkState,
   onSelect,
 }) => {
+  const hasLongOption = question.options.some((opt) => opt.length > 16);
+
   return (
     <div className="space-y-4">
       {question.contextBox && (
         <div className="bg-white border-2 border-stone-200 rounded-2xl p-4 sm:p-5 shadow-xs space-y-2">
-          <p className="text-base sm:text-lg font-serif font-bold text-stone-900 leading-relaxed">
+          <p className="text-base sm:text-lg font-serif font-bold text-stone-900 leading-relaxed whitespace-normal break-words">
             {question.contextBox}
           </p>
           {question.subHint && (
-            <p className="text-xs text-stone-500 font-serif">
+            <p className="text-xs text-stone-500 font-serif whitespace-normal break-words">
               {question.subHint}
             </p>
           )}
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div
+        className={`grid grid-cols-1 ${
+          hasLongOption ? '' : 'sm:grid-cols-2'
+        } gap-3`}
+      >
         {question.options.map((opt, idx) => {
           const isSelected = selectedOption === idx;
           const isCorrectOption = idx === question.correctIndex;
@@ -2097,12 +2103,12 @@ const SingleChoiceBody: React.FC<SingleChoiceBodyProps> = ({
               type="button"
               disabled={checkState !== 'idle'}
               onClick={() => onSelect(idx)}
-              className={`p-4 rounded-2xl border-2 border-b-4 text-left transition-all flex items-center gap-3 active:translate-y-0.5 ${cardClass} ${
+              className={`p-4 rounded-2xl border-2 border-b-4 text-left transition-all flex items-start gap-3 active:translate-y-0.5 ${cardClass} ${
                 checkState === 'idle' ? 'cursor-pointer' : 'cursor-default'
               }`}
             >
               <span
-                className={`w-7 h-7 rounded-lg border text-xs font-mono font-extrabold flex items-center justify-center shrink-0 ${
+                className={`w-7 h-7 rounded-lg border text-xs font-mono font-extrabold flex items-center justify-center shrink-0 mt-0.5 ${
                   isSelected
                     ? 'bg-emerald-600 border-emerald-600 text-white'
                     : 'bg-stone-100 border-stone-200 text-stone-600'
@@ -2110,7 +2116,7 @@ const SingleChoiceBody: React.FC<SingleChoiceBodyProps> = ({
               >
                 {idx + 1}
               </span>
-              <span className="font-serif font-bold text-sm sm:text-base leading-snug">
+              <span className="font-serif font-bold text-sm sm:text-base leading-relaxed whitespace-normal break-words flex-1">
                 {opt}
               </span>
             </button>
@@ -2135,6 +2141,8 @@ const MultiSelectBody: React.FC<MultiSelectBodyProps> = ({
   checkState,
   onToggle,
 }) => {
+  const hasLongOption = question.options.some((opt) => opt.length > 16);
+
   return (
     <div className="space-y-3">
       {question.subHint && (
@@ -2143,7 +2151,11 @@ const MultiSelectBody: React.FC<MultiSelectBodyProps> = ({
         </p>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div
+        className={`grid grid-cols-1 ${
+          hasLongOption ? '' : 'sm:grid-cols-2'
+        } gap-3`}
+      >
         {question.options.map((opt, idx) => {
           const isSelected = selectedIndices.includes(idx);
           const isCorrectOption = question.correctIndices.includes(idx);
@@ -2174,17 +2186,20 @@ const MultiSelectBody: React.FC<MultiSelectBodyProps> = ({
               type="button"
               disabled={checkState !== 'idle'}
               onClick={() => onToggle(idx)}
-              className={`p-4 rounded-2xl border-2 border-b-4 text-left transition-all flex items-center justify-between gap-3 active:translate-y-0.5 ${cardClass} ${
+              className={`p-4 rounded-2xl border-2 border-b-4 text-left transition-all flex items-start justify-between gap-3 active:translate-y-0.5 ${cardClass} ${
                 checkState === 'idle' ? 'cursor-pointer' : 'cursor-default'
               }`}
             >
-              <span className="font-serif font-extrabold text-base leading-snug">
+              <span className="font-serif font-extrabold text-sm sm:text-base leading-relaxed whitespace-normal break-words flex-1">
                 {opt}
               </span>
               {isSelected ? (
-                <CheckSquare size={20} className="text-emerald-600 shrink-0" />
+                <CheckSquare
+                  size={20}
+                  className="text-emerald-600 shrink-0 mt-0.5"
+                />
               ) : (
-                <Square size={20} className="text-stone-400 shrink-0" />
+                <Square size={20} className="text-stone-400 shrink-0 mt-0.5" />
               )}
             </button>
           );
@@ -2457,7 +2472,7 @@ const MatchPairsBody: React.FC<MatchPairsBodyProps> = ({
     .filter(Boolean);
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4">
+    <div className="grid grid-cols-[minmax(108px,36%)_1fr] gap-3 sm:gap-4 items-start">
       <div className="space-y-2.5">
         {question.pairs.map((item) => {
           const isMatched = matchedIds.has(item.id);
@@ -2484,7 +2499,7 @@ const MatchPairsBody: React.FC<MatchPairsBodyProps> = ({
               <span className="text-[10px] font-bold text-stone-500">
                 {subTag.label}
               </span>
-              <span className="font-serif font-extrabold text-sm sm:text-base">
+              <span className="font-serif font-extrabold text-sm sm:text-base whitespace-normal break-words">
                 {item.left}
               </span>
             </button>
@@ -2504,7 +2519,7 @@ const MatchPairsBody: React.FC<MatchPairsBodyProps> = ({
               type="button"
               disabled={isMatched}
               onClick={() => onSelectRight(item.id)}
-              className={`w-full p-3.5 min-h-[70px] rounded-2xl border-2 border-b-4 text-left transition-all flex items-center ${
+              className={`w-full p-3.5 min-h-[70px] rounded-2xl border-2 border-b-4 text-left transition-all flex items-start ${
                 isMatched
                   ? 'bg-emerald-50/70 border-emerald-200 text-emerald-700 opacity-55 cursor-default'
                   : isWrong
@@ -2514,7 +2529,7 @@ const MatchPairsBody: React.FC<MatchPairsBodyProps> = ({
                   : 'bg-white border-stone-200 hover:border-emerald-400 text-stone-800 cursor-pointer'
               }`}
             >
-              <span className="font-serif font-semibold text-xs sm:text-sm leading-snug">
+              <span className="font-serif font-semibold text-xs sm:text-sm leading-relaxed whitespace-normal break-words">
                 {item.right}
               </span>
             </button>

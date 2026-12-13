@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Sparkles, Volume2, VolumeX, Settings, Search, Calendar, Headphones, Trophy } from 'lucide-react';
+import { BookOpen, Sparkles, Volume2, VolumeX, Settings, Search, Calendar, Headphones, Trophy, NotebookPen } from 'lucide-react';
 import { StreakFlame } from './StreakFlame';
 import { TCMModuleId, UserStats } from '../types';
 import { sound } from '../utils/sound';
@@ -14,6 +14,9 @@ interface NavbarProps {
   onToggleSound: () => void;
   onOpenSettings: () => void;
   onSelectModule?: (moduleId: TCMModuleId) => void;
+  onOpenQuickSearch: () => void;
+  onOpenQuickNotes: () => void;
+  notesCount?: number;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -26,6 +29,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   onToggleSound,
   onOpenSettings,
   onSelectModule,
+  onOpenQuickSearch,
+  onOpenQuickNotes,
+  notesCount = 0,
 }) => {
   const getModuleName = (id: TCMModuleId) => {
     switch (id) {
@@ -181,8 +187,35 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </nav>
 
-        {/* Right tools: Flame Streak, XP, Sound, Settings */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        {/* Right tools: Search, Notes, Flame Streak, XP, Sound, Settings */}
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Quick Magnifying-Glass Search Button */}
+          <button
+            type="button"
+            onClick={onOpenQuickSearch}
+            className="p-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 transition-colors cursor-pointer"
+            title="放大镜查疑搜索（支持站内词库、内部浏览器与外部浏览器）"
+            aria-label="查疑搜索"
+          >
+            <Search size={17} />
+          </button>
+
+          {/* Quick Study Notes Button */}
+          <button
+            type="button"
+            onClick={onOpenQuickNotes}
+            className="relative p-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 transition-colors cursor-pointer"
+            title="学习笔记区"
+            aria-label="学习笔记区"
+          >
+            <NotebookPen size={17} />
+            {notesCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 text-white text-[10px] font-mono font-bold flex items-center justify-center">
+                {notesCount > 99 ? '99+' : notesCount}
+              </span>
+            )}
+          </button>
+
           {/* Flame streak */}
           <StreakFlame
             streak={stats.currentStreak}
@@ -207,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 sound.playFeedbackSound('good');
               }
             }}
-            className="p-2 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition-colors"
+            className="p-2 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition-colors cursor-pointer"
             title={soundEnabled ? '音效已开启 (点击静音)' : '音效已关闭 (点击开启)'}
             aria-label="Toggle Sound"
           >
@@ -217,7 +250,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Settings Button */}
           <button
             onClick={onOpenSettings}
-            className="p-2 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition-colors relative"
+            className="p-2 rounded-lg text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition-colors relative cursor-pointer"
             title="个性化设置与每日目标"
             aria-label="Settings"
           >
