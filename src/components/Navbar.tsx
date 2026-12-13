@@ -109,9 +109,6 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </button>
               </div>
             </div>
-            <p className="text-[10px] text-stone-400 font-sans hidden md:block">
-              艾宾浩斯记忆曲线 · 每日打卡
-            </p>
           </div>
         </div>
 
@@ -138,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             }`}
           >
             <Trophy size={15} className={activeTab === 'challenge' ? 'text-white' : 'text-amber-600'} />
-            <span>闯关挑战</span>
+            <span>过关挑战</span>
           </button>
 
           <button

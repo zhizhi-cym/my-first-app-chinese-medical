@@ -145,7 +145,7 @@ export const CheckInCalendar: React.FC<CheckInCalendarProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-4 bg-white border border-stone-200 px-4 py-2.5 rounded-2xl text-xs shadow-sm text-stone-800">
+        <div className="flex flex-wrap items-center gap-4 bg-white border border-stone-200 px-4 py-2.5 rounded-2xl text-xs shadow-sm text-stone-800">
           <div>
             <span className="text-stone-500 block">累计打卡</span>
             <strong className="text-amber-700 text-sm font-mono font-bold">
@@ -156,6 +156,12 @@ export const CheckInCalendar: React.FC<CheckInCalendarProps> = ({
             <span className="text-stone-500 block">最长连击</span>
             <strong className="text-orange-700 text-sm font-mono font-bold">
               {userStats.longestStreak} 天
+            </strong>
+          </div>
+          <div className="border-l border-stone-200 pl-4">
+            <span className="text-stone-500 block">过关挑战</span>
+            <strong className="text-teal-700 text-sm font-mono font-bold">
+              {userStats.totalChallengesCompleted || 0} 次
             </strong>
           </div>
           <div className="border-l border-stone-200 pl-4">
@@ -283,7 +289,7 @@ export const CheckInCalendar: React.FC<CheckInCalendarProps> = ({
                 }`}
                 title={
                   isChecked
-                    ? `${dateStr}：已完成打卡\n用时: ${record?.minutesSpent || 0}分钟\n背诵: ${record?.totalCardsReviewed || 0}张`
+                    ? `${dateStr}：已完成打卡\n用时: ${record?.minutesSpent || 0}分钟\n背诵/答题: ${record?.totalCardsReviewed || 0}项\n过关挑战: ${record?.challengesCompleted || 0}次`
                     : `${dateStr}：未打卡`
                 }
               >

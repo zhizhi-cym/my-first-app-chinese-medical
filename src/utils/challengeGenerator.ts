@@ -5,6 +5,11 @@ import { ACUPOINT_DATABASE } from '../data/acupoints';
 
 export type ChallengeSubject = 'herbs' | 'formulas' | 'acupoints' | 'mixed';
 
+export interface SourceItemRef {
+  subject: 'herbs' | 'formulas' | 'acupoints';
+  id: string;
+}
+
 export interface SingleChoiceQuestion {
   id: string;
   kind: 'single_choice';
@@ -17,10 +22,69 @@ export interface SingleChoiceQuestion {
   correctIndex: number;
   explanationTitle: string;
   explanationBody: string;
+  sourceItems: SourceItemRef[];
+}
+
+export interface MultiSelectQuestion {
+  id: string;
+  kind: 'multi_select';
+  subject: 'herbs' | 'formulas' | 'acupoints';
+  badge: string;
+  prompt: string;
+  subHint?: string;
+  options: string[];
+  correctIndices: number[];
+  explanationTitle: string;
+  explanationBody: string;
+  sourceItems: SourceItemRef[];
+}
+
+export interface ClozeChipsQuestion {
+  id: string;
+  kind: 'cloze_chips';
+  subject: 'herbs' | 'formulas' | 'acupoints';
+  badge: string;
+  prompt: string;
+  subjectTitle: string;
+  segments: string[];
+  answers: string[];
+  chipBank: string[];
+  explanationTitle: string;
+  explanationBody: string;
+  sourceItems: SourceItemRef[];
+}
+
+export interface TrueFalseQuestion {
+  id: string;
+  kind: 'true_false';
+  subject: 'herbs' | 'formulas' | 'acupoints';
+  badge: string;
+  prompt: string;
+  statement: string;
+  subHint?: string;
+  isTrue: boolean;
+  explanationTitle: string;
+  explanationBody: string;
+  sourceItems: SourceItemRef[];
+}
+
+export interface OddOneOutQuestion {
+  id: string;
+  kind: 'odd_one_out';
+  subject: 'herbs' | 'formulas' | 'acupoints';
+  badge: string;
+  prompt: string;
+  subHint?: string;
+  options: Array<{ label: string; meta?: string }>;
+  correctIndex: number;
+  explanationTitle: string;
+  explanationBody: string;
+  sourceItems: SourceItemRef[];
 }
 
 export interface MatchPairItem {
   id: string;
+  itemId: string;
   subject: 'herbs' | 'formulas' | 'acupoints';
   left: string;
   right: string;
@@ -35,204 +99,25 @@ export interface MatchPairsQuestion {
   pairs: MatchPairItem[];
   explanationTitle: string;
   explanationBody: string;
+  sourceItems: SourceItemRef[];
 }
 
-export type ChallengeQuestion = SingleChoiceQuestion | MatchPairsQuestion;
+export type ChallengeQuestion =
+  | SingleChoiceQuestion
+  | MultiSelectQuestion
+  | ClozeChipsQuestion
+  | TrueFalseQuestion
+  | OddOneOutQuestion
+  | MatchPairsQuestion;
 
-export interface ChallengeStageConfig {
-  id: number;
-  unitId: number;
-  title: string;
-  subtitle: string;
-  isBoss?: boolean;
-  herbKeywords: string[];
-  formulaKeywords: string[];
-  acupointKeywords: string[];
-  questionCount: number;
-  xpReward: number;
-}
+export const DAILY_TRIAL_QUESTION_COUNT = 15;
+export const DAILY_TRIAL_BASE_XP = 80;
 
-export interface ChallengeUnitConfig {
-  id: number;
-  title: string;
-  subtitle: string;
-  theme: 'emerald' | 'amber' | 'teal';
-}
-
-export const CHALLENGE_UNITS: ChallengeUnitConfig[] = [
-  {
-    id: 1,
-    title: '第一卷 · 岐黄初阶',
-    subtitle: '解表清热 · 肺肠脾胃心小肠经 · 基础方药穴合参',
-    theme: 'emerald',
-  },
-  {
-    id: 2,
-    title: '第二卷 · 脏腑经络',
-    subtitle: '补益理气祛湿 · 膀胱肾心包三焦胆肝经 · 进阶融通',
-    theme: 'amber',
-  },
-  {
-    id: 3,
-    title: '第三卷 · 融会贯通',
-    subtitle: '温里安神治风固涩 · 任督奇穴与特定穴 · 宗师试炼',
-    theme: 'teal',
-  },
-];
-
-export const CHALLENGE_STAGES: ChallengeStageConfig[] = [
-  // Unit 1
-  {
-    id: 1,
-    unitId: 1,
-    title: '风寒解表入门',
-    subtitle: '解表药 · 解表剂 · 肺经与大肠经',
-    herbKeywords: ['解表'],
-    formulaKeywords: ['解表'],
-    acupointKeywords: ['手太阴肺经', '手阳明大肠经'],
-    questionCount: 7,
-    xpReward: 40,
-  },
-  {
-    id: 2,
-    unitId: 1,
-    title: '清热泻火辨析',
-    subtitle: '清热药 · 清热剂 · 胃经与脾经',
-    herbKeywords: ['清热'],
-    formulaKeywords: ['清热', '祛暑'],
-    acupointKeywords: ['足阳明胃经', '足太阴脾经'],
-    questionCount: 7,
-    xpReward: 45,
-  },
-  {
-    id: 3,
-    unitId: 1,
-    title: '和解攻下枢纽',
-    subtitle: '泻下/和解药 · 泻下与和解剂 · 心经与小肠经',
-    herbKeywords: ['泻下', '解表', '清热'],
-    formulaKeywords: ['泻下', '和解', '表里双解'],
-    acupointKeywords: ['手少阴心经', '手太阳小肠经'],
-    questionCount: 7,
-    xpReward: 50,
-  },
-  {
-    id: 4,
-    unitId: 1,
-    title: '初阶三科综合考',
-    subtitle: '第一卷 Boss 关 · 中药/方剂/针灸全混测',
-    isBoss: true,
-    herbKeywords: ['解表', '清热', '泻下'],
-    formulaKeywords: ['解表', '清热', '泻下', '和解'],
-    acupointKeywords: ['肺经', '大肠经', '胃经', '脾经', '心经', '小肠经'],
-    questionCount: 9,
-    xpReward: 70,
-  },
-  // Unit 2
-  {
-    id: 5,
-    unitId: 2,
-    title: '益气养血固本',
-    subtitle: '补虚药 · 补益剂 · 膀胱经与肾经',
-    herbKeywords: ['补虚', '补气', '补血', '补阴', '补阳'],
-    formulaKeywords: ['补益'],
-    acupointKeywords: ['足太阳膀胱经', '足少阴肾经'],
-    questionCount: 7,
-    xpReward: 55,
-  },
-  {
-    id: 6,
-    unitId: 2,
-    title: '行气活血通络',
-    subtitle: '理气/活血药 · 理气与理血剂 · 心包与三焦经',
-    herbKeywords: ['理气', '活血', '止血'],
-    formulaKeywords: ['理气', '理血'],
-    acupointKeywords: ['手厥阴心包经', '手少阳三焦经'],
-    questionCount: 7,
-    xpReward: 55,
-  },
-  {
-    id: 7,
-    unitId: 2,
-    title: '化湿利水消痰',
-    subtitle: '化湿/利水/化痰药 · 祛湿与祛痰剂 · 胆经与肝经',
-    herbKeywords: ['祛风湿', '化湿', '利水', '化痰', '止咳'],
-    formulaKeywords: ['祛湿', '祛痰'],
-    acupointKeywords: ['足少阳胆经', '足厥阴肝经'],
-    questionCount: 7,
-    xpReward: 60,
-  },
-  {
-    id: 8,
-    unitId: 2,
-    title: '脏腑经络综合考',
-    subtitle: '第二卷 Boss 关 · 脏腑方药配穴实战',
-    isBoss: true,
-    herbKeywords: ['补虚', '理气', '活血', '化湿', '利水', '化痰'],
-    formulaKeywords: ['补益', '理气', '理血', '祛湿', '祛痰'],
-    acupointKeywords: ['膀胱经', '肾经', '心包经', '三焦经', '胆经', '肝经'],
-    questionCount: 9,
-    xpReward: 80,
-  },
-  // Unit 3
-  {
-    id: 9,
-    unitId: 3,
-    title: '温里散寒回阳',
-    subtitle: '温里药 · 温里剂 · 督脉与任脉',
-    herbKeywords: ['温里'],
-    formulaKeywords: ['温里'],
-    acupointKeywords: ['督脉', '任脉'],
-    questionCount: 7,
-    xpReward: 65,
-  },
-  {
-    id: 10,
-    unitId: 3,
-    title: '平肝安神开窍',
-    subtitle: '安神/平肝/开窍药 · 治风/安神/开窍剂 · 经外奇穴',
-    herbKeywords: ['安神', '平肝', '开窍'],
-    formulaKeywords: ['治风', '安神', '开窍'],
-    acupointKeywords: ['经外奇穴'],
-    questionCount: 7,
-    xpReward: 65,
-  },
-  {
-    id: 11,
-    unitId: 3,
-    title: '固涩消导治燥',
-    subtitle: '收涩/消食药 · 固涩/消食/治燥剂 · 特定要穴',
-    herbKeywords: ['收涩', '消食', '驱虫', '涌吐'],
-    formulaKeywords: ['固涩', '消食', '治燥', '驱虫', '治痈疡'],
-    acupointKeywords: ['督脉', '任脉', '胃经', '脾经', '膀胱经', '肺经'],
-    questionCount: 8,
-    xpReward: 70,
-  },
-  {
-    id: 12,
-    unitId: 3,
-    title: '大医宗师终极考',
-    subtitle: '全库三科总汇 · 中药 × 方剂 × 399腧穴',
-    isBoss: true,
-    herbKeywords: [],
-    formulaKeywords: [],
-    acupointKeywords: [],
-    questionCount: 10,
-    xpReward: 100,
-  },
-];
-
-export const DAILY_MIX_STAGE: ChallengeStageConfig = {
-  id: 0,
-  unitId: 0,
-  title: '每日三科综合试炼',
-  subtitle: '随机混合 中药 + 方剂 + 针灸穴位 · 随时开刷',
-  isBoss: false,
-  herbKeywords: [],
-  formulaKeywords: [],
-  acupointKeywords: [],
-  questionCount: 9,
-  xpReward: 60,
-};
+export const TOTAL_HERBS_COUNT = HERB_DATABASE.length;
+export const TOTAL_FORMULAS_COUNT = FORMULA_DATABASE.length;
+export const TOTAL_ACUPOINTS_COUNT = ACUPOINT_DATABASE.length;
+export const TOTAL_ALL_TCM_COUNT =
+  TOTAL_HERBS_COUNT + TOTAL_FORMULAS_COUNT + TOTAL_ACUPOINTS_COUNT;
 
 function shuffle<T>(arr: T[]): T[] {
   const copy = [...arr];
@@ -265,7 +150,6 @@ function maskNameInText(text: string, name: string): string {
     .map((p) => p.trim())
     .filter((p) => p.length >= 1);
 
-  // Also strip suffixes like 汤/散/丸/饮 to prevent partial giveaways for formulas
   const tokens = new Set<string>([name, ...parts]);
   parts.forEach((p) => {
     if (p.length >= 3 && /[汤散丸饮丹膏露煎]$/.test(p)) {
@@ -285,15 +169,50 @@ function maskNameInText(text: string, name: string): string {
   return result;
 }
 
-function pickUniqueDistractors<T>(
-  pool: T[],
-  fallbackPool: T[],
+/**
+ * Prioritizes unmastered items (~80%) while mixing in ~20% already-covered items for reinforcement.
+ */
+function prioritizeDeck<T extends { id: string }>(
+  all: T[],
+  coveredSet?: Set<string>
+): T[] {
+  if (!coveredSet || coveredSet.size === 0) return shuffle(all);
+  const uncovered = shuffle(all.filter((x) => !coveredSet.has(x.id)));
+  const covered = shuffle(all.filter((x) => coveredSet.has(x.id)));
+
+  const merged: T[] = [];
+  let u = 0;
+  let c = 0;
+  while (u < uncovered.length || c < covered.length) {
+    // 4 new items, then 1 review item
+    for (let k = 0; k < 4 && u < uncovered.length; k++) {
+      merged.push(uncovered[u++]);
+    }
+    if (c < covered.length) {
+      merged.push(covered[c++]);
+    }
+  }
+  return merged;
+}
+
+/**
+ * Picks hard distractors: prioritizes items from the SAME subCategory / category first.
+ */
+function pickHardDistractors<T extends { category: string; subCategory?: string }>(
+  target: T,
+  fullPool: T[],
   excludeLabel: string,
   getLabel: (item: T) => string,
   count: number
 ): string[] {
   const chosen = new Set<string>([excludeLabel]);
   const distractors: string[] = [];
+
+  const sameSub = fullPool.filter(
+    (x) =>
+      x.subCategory && target.subCategory && x.subCategory === target.subCategory
+  );
+  const sameCat = fullPool.filter((x) => x.category === target.category);
 
   const tryFrom = (source: T[]) => {
     for (const item of shuffle(source)) {
@@ -305,14 +224,17 @@ function pickUniqueDistractors<T>(
     }
   };
 
-  tryFrom(pool);
-  if (distractors.length < count) {
-    tryFrom(fallbackPool);
-  }
+  tryFrom(sameSub);
+  if (distractors.length < count) tryFrom(sameCat);
+  if (distractors.length < count) tryFrom(fullPool);
+
   return distractors;
 }
 
-function buildOptions(correct: string, distractors: string[]): {
+function buildOptions(
+  correct: string,
+  distractors: string[]
+): {
   options: string[];
   correctIndex: number;
 } {
@@ -323,18 +245,18 @@ function buildOptions(correct: string, distractors: string[]): {
   };
 }
 
-function buildHerbQuestion(
+// ================= 1. HARD SINGLE CHOICE =================
+function buildHerbSingle(
   target: HerbItem,
-  pool: HerbItem[],
   variantIdx: number,
   qIdx: number
 ): SingleChoiceQuestion {
   const mode = variantIdx % 3;
+  const sourceItems: SourceItemRef[] = [{ subject: 'herbs', id: target.id }];
 
   if (mode === 0) {
-    // Given efficacy (+ nature/flavor hint) -> pick herb name
-    const distractors = pickUniqueDistractors(
-      pool,
+    const distractors = pickHardDistractors(
+      target,
       HERB_DATABASE,
       target.name,
       (h) => h.name,
@@ -342,25 +264,25 @@ function buildHerbQuestion(
     );
     const { options, correctIndex } = buildOptions(target.name, distractors);
     return {
-      id: `herb-${target.id}-${qIdx}-${Date.now()}`,
+      id: `sc-h-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
       kind: 'single_choice',
       subject: 'herbs',
-      badge: '🌿 中药辨析 · 功效选药',
-      prompt: '下列哪味中药的核心功效为：',
+      badge: '🌿 中药精辨 · 同类易混',
+      prompt: '下列同类易混药材中，哪一味的核心功效为：',
       contextBox: target.efficacy,
-      subHint: `提示：${target.category} · 性味 ${target.natureFlavor}`,
+      subHint: `性味归经：${target.natureFlavor}；${target.channelTropism}`,
       options,
       correctIndex,
       explanationTitle: `${target.name}（${target.pinyin}）`,
       explanationBody: `【功效】${target.efficacy} ｜ 【性味归经】${target.natureFlavor}；${target.channelTropism}${target.mnemonic ? ` ｜ 【歌诀】${target.mnemonic}` : ''}`,
+      sourceItems,
     };
   }
 
   if (mode === 1) {
-    // Given herb name -> pick efficacy
     const correctLabel = truncateText(target.efficacy, 32);
-    const distractors = pickUniqueDistractors(
-      pool,
+    const distractors = pickHardDistractors(
+      target,
       HERB_DATABASE,
       correctLabel,
       (h) => truncateText(h.efficacy, 32),
@@ -368,26 +290,25 @@ function buildHerbQuestion(
     );
     const { options, correctIndex } = buildOptions(correctLabel, distractors);
     return {
-      id: `herb-${target.id}-${qIdx}-${Date.now()}`,
+      id: `sc-h-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
       kind: 'single_choice',
       subject: 'herbs',
-      badge: '🌿 中药辨析 · 药名选功',
-      prompt: `「${target.name}」的核心功效是？`,
+      badge: '🌿 中药辨析 · 药名辨功',
+      prompt: `辨析「${target.name}」的准确核心功效：`,
       contextBox: `${target.pinyin} · ${target.natureFlavor} · ${target.channelTropism}`,
-      subHint: `所属分类：${target.category} · ${target.subCategory}`,
       options,
       correctIndex,
       explanationTitle: `${target.name} · ${target.category}`,
       explanationBody: `【核心功效】${target.efficacy}${target.mnemonic ? ` ｜ 【歌诀】${target.mnemonic}` : ''}`,
+      sourceItems,
     };
   }
 
-  // mode 2: Given masked mnemonic -> pick herb name
-  const maskedMnemonic = target.mnemonic
+  const masked = target.mnemonic
     ? maskNameInText(target.mnemonic, target.name)
     : target.efficacy;
-  const distractors = pickUniqueDistractors(
-    pool,
+  const distractors = pickHardDistractors(
+    target,
     HERB_DATABASE,
     target.name,
     (h) => h.name,
@@ -395,23 +316,23 @@ function buildHerbQuestion(
   );
   const { options, correctIndex } = buildOptions(target.name, distractors);
   return {
-    id: `herb-${target.id}-${qIdx}-${Date.now()}`,
+    id: `sc-h-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
     kind: 'single_choice',
     subject: 'herbs',
-    badge: '🌿 中药歌诀 · 听韵识药',
-    prompt: '根据以下记忆歌诀，选出对应的中药材：',
-    contextBox: `“${maskedMnemonic}”`,
-    subHint: `归经：${target.channelTropism}`,
+    badge: '🌿 本草歌诀 · 听韵识药',
+    prompt: '以下药性歌诀所咏的是哪味中药？',
+    contextBox: `“${masked}”`,
+    subHint: `归经线索：${target.channelTropism}`,
     options,
     correctIndex,
     explanationTitle: `${target.name}（${target.pinyin}）`,
     explanationBody: `【原诀】${target.mnemonic || target.efficacy} ｜ 【功效】${target.efficacy}`,
+    sourceItems,
   };
 }
 
-function buildFormulaQuestion(
+function buildFormulaSingle(
   target: FormulaItem,
-  pool: FormulaItem[],
   variantIdx: number,
   qIdx: number
 ): SingleChoiceQuestion {
@@ -419,12 +340,12 @@ function buildFormulaQuestion(
   const indicationStr = Array.isArray(target.indications)
     ? target.indications.join('；')
     : cleanText(target.efficacy);
+  const sourceItems: SourceItemRef[] = [{ subject: 'formulas', id: target.id }];
 
   if (mode === 0 && cleanText(target.mnemonic).length >= 8) {
-    // Masked mnemonic -> pick formula name
     const masked = maskNameInText(target.mnemonic, target.name);
-    const distractors = pickUniqueDistractors(
-      pool,
+    const distractors = pickHardDistractors(
+      target,
       FORMULA_DATABASE,
       target.name,
       (f) => f.name,
@@ -432,24 +353,24 @@ function buildFormulaQuestion(
     );
     const { options, correctIndex } = buildOptions(target.name, distractors);
     return {
-      id: `formula-${target.id}-${qIdx}-${Date.now()}`,
+      id: `sc-f-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
       kind: 'single_choice',
       subject: 'formulas',
-      badge: '🍵 方剂歌诀 · 以歌识方',
-      prompt: '以下经典方歌对应的是哪首名方？',
+      badge: '🍵 方歌精辨 · 同类选方',
+      prompt: '下列同类易混名方中，与该方歌对应的是：',
       contextBox: masked,
-      subHint: `分类：${target.category} · ${target.subCategory}${target.source ? ` · ${target.source}` : ''}`,
+      subHint: target.source ? `出处线索：${target.source}` : undefined,
       options,
       correctIndex,
-      explanationTitle: `${target.name}（${target.category}）`,
+      explanationTitle: `${target.name}（${target.category}·${target.subCategory}）`,
       explanationBody: `【完整方歌】${cleanText(target.mnemonic)} ｜ 【主治】${indicationStr}`,
+      sourceItems,
     };
   }
 
   if (mode === 1 && indicationStr.length >= 4) {
-    // Indications -> pick formula name
-    const distractors = pickUniqueDistractors(
-      pool,
+    const distractors = pickHardDistractors(
+      target,
       FORMULA_DATABASE,
       target.name,
       (f) => f.name,
@@ -457,27 +378,26 @@ function buildFormulaQuestion(
     );
     const { options, correctIndex } = buildOptions(target.name, distractors);
     return {
-      id: `formula-${target.id}-${qIdx}-${Date.now()}`,
+      id: `sc-f-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
       kind: 'single_choice',
       subject: 'formulas',
-      badge: '🍵 方剂辨证 · 证候选方',
-      prompt: '下列哪首方剂主治以下病证？',
-      contextBox: truncateText(indicationStr, 64),
-      subHint: `治法属：${target.category} · ${target.subCategory}`,
+      badge: '🍵 辨证论治 · 证候选方',
+      prompt: '临床见以下病证，最宜选用哪首名方？',
+      contextBox: truncateText(indicationStr, 68),
       options,
       correctIndex,
       explanationTitle: `${target.name}${target.source ? ` · ${target.source}` : ''}`,
-      explanationBody: `【方歌】${cleanText(target.mnemonic)} ｜ 【主治】${indicationStr}`,
+      explanationBody: `【主治】${indicationStr} ｜ 【方歌】${cleanText(target.mnemonic)}`,
+      sourceItems,
     };
   }
 
-  // Formula name -> pick indications / subCategory
   const correctLabel = truncateText(
     indicationStr || `${target.category} · ${target.subCategory}`,
     34
   );
-  const distractors = pickUniqueDistractors(
-    pool,
+  const distractors = pickHardDistractors(
+    target,
     FORMULA_DATABASE,
     correctLabel,
     (f) =>
@@ -490,32 +410,32 @@ function buildFormulaQuestion(
   );
   const { options, correctIndex } = buildOptions(correctLabel, distractors);
   return {
-    id: `formula-${target.id}-${qIdx}-${Date.now()}`,
+    id: `sc-f-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
     kind: 'single_choice',
     subject: 'formulas',
-    badge: '🍵 方剂主治 · 以方辨证',
-    prompt: `名方「${target.name}」的核心主治/功用是？`,
-    contextBox: `${target.category} · ${target.subCategory}${target.source ? ` · 出自${target.source}` : ''}`,
+    badge: '🍵 方剂辨证 · 以方析证',
+    prompt: `名方「${target.name}」的核心主治证候是？`,
+    contextBox: `${target.category} · ${target.subCategory}${target.source ? ` · ${target.source}` : ''}`,
     options,
     correctIndex,
-    explanationTitle: `${target.name}`,
+    explanationTitle: target.name,
     explanationBody: `【主治】${indicationStr} ｜ 【方歌】${cleanText(target.mnemonic)}`,
+    sourceItems,
   };
 }
 
-function buildAcupointQuestion(
+function buildAcupointSingle(
   target: AcupointItem,
-  pool: AcupointItem[],
   variantIdx: number,
   qIdx: number
 ): SingleChoiceQuestion {
   const mode = variantIdx % 3;
   const locationClean = cleanText(target.locationText || target.locationHtml);
+  const sourceItems: SourceItemRef[] = [{ subject: 'acupoints', id: target.id }];
 
   if (mode === 0) {
-    // Given location -> pick acupoint name
-    const distractors = pickUniqueDistractors(
-      pool,
+    const distractors = pickHardDistractors(
+      target,
       ACUPOINT_DATABASE,
       target.name,
       (a) => a.name,
@@ -523,22 +443,24 @@ function buildAcupointQuestion(
     );
     const { options, correctIndex } = buildOptions(target.name, distractors);
     return {
-      id: `acu-${target.id}-${qIdx}-${Date.now()}`,
+      id: `sc-a-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
       kind: 'single_choice',
       subject: 'acupoints',
-      badge: '📍 针灸定位 · 依位识穴',
-      prompt: '以下腧穴定位描述的是哪个穴位？',
-      contextBox: truncateText(locationClean, 84),
-      subHint: `所属经脉：${target.category}${target.specialProperties ? ` · ${target.specialProperties}` : ''}`,
+      badge: '📍 经穴精定位 · 同经易混',
+      prompt: '精准取穴：以下体表解剖定位属于哪个穴位？',
+      contextBox: truncateText(locationClean, 90),
+      subHint: target.specialProperties
+        ? `特定穴线索：${target.specialProperties}`
+        : `区域：${target.subCategory}`,
       options,
       correctIndex,
-      explanationTitle: `${target.name}（${target.code || target.pinyin || target.category}）`,
-      explanationBody: `【定位】${locationClean}${target.specialProperties ? ` ｜ 【特定穴】${target.specialProperties}` : ''}${target.mnemonic ? ` ｜ 【歌诀】${target.mnemonic}` : ''}`,
+      explanationTitle: `${target.name}（${target.code || target.category}）`,
+      explanationBody: `【经脉】${target.category} ｜ 【定位】${locationClean}${target.mnemonic ? ` ｜ 【歌诀】${target.mnemonic}` : ''}`,
+      sourceItems,
     };
   }
 
   if (mode === 1) {
-    // Given acupoint name (+ code) -> pick meridian (category)
     const allMeridians = Array.from(
       new Set(ACUPOINT_DATABASE.map((a) => a.category))
     ).filter(Boolean);
@@ -550,28 +472,27 @@ function buildAcupointQuestion(
       otherMeridians
     );
     return {
-      id: `acu-${target.id}-${qIdx}-${Date.now()}`,
+      id: `sc-a-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
       kind: 'single_choice',
       subject: 'acupoints',
-      badge: '📍 经络归属 · 辨穴归经',
-      prompt: `穴位「${target.name}」归属于哪条经脉？`,
-      contextBox: `${target.pinyin ? target.pinyin : ''}${target.subCategory ? ` · 位于${target.subCategory}` : ''}${target.specialProperties ? ` · ${target.specialProperties}` : ''}`,
+      badge: '📍 辨穴归经 · 经络定位',
+      prompt: `穴位「${target.name}」归属于下列哪条经脉？`,
+      contextBox: `${target.pinyin || ''}${target.subCategory ? ` · ${target.subCategory}` : ''}${target.specialProperties ? ` · ${target.specialProperties}` : ''}`,
       options,
       correctIndex,
       explanationTitle: `${target.name} ${target.code ? `(${target.code})` : ''} · ${target.category}`,
       explanationBody: `【定位】${locationClean}${target.indications && target.indications.length > 0 ? ` ｜ 【主治】${target.indications.join('；')}` : ''}`,
+      sourceItems,
     };
   }
 
-  // mode 2: Special property / mnemonic / indications -> pick acupoint name
   const clueSource = target.mnemonic
     ? `歌诀：${maskNameInText(target.mnemonic, target.name)}`
     : target.specialProperties
-    ? `特定穴属性：${target.specialProperties}；定位：${truncateText(locationClean, 42)}`
+    ? `特定穴：${target.specialProperties}；位置：${truncateText(locationClean, 48)}`
     : locationClean;
-
-  const distractors = pickUniqueDistractors(
-    pool,
+  const distractors = pickHardDistractors(
+    target,
     ACUPOINT_DATABASE,
     target.name,
     (a) => a.name,
@@ -579,48 +500,542 @@ function buildAcupointQuestion(
   );
   const { options, correctIndex } = buildOptions(target.name, distractors);
   return {
-    id: `acu-${target.id}-${qIdx}-${Date.now()}`,
+    id: `sc-a-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
     kind: 'single_choice',
     subject: 'acupoints',
-    badge: '📍 针灸速记 · 特点识穴',
-    prompt: '根据以下腧穴要点，选出正确的穴位名称：',
+    badge: '📍 特定穴与歌诀 · 深度识穴',
+    prompt: '根据以下腧穴特点与歌诀，选出正确穴名：',
     contextBox: clueSource,
-    subHint: `所属：${target.category} · ${target.subCategory}`,
     options,
     correctIndex,
     explanationTitle: `${target.name} ${target.code ? `(${target.code})` : ''}`,
     explanationBody: `【经脉】${target.category} ｜ 【定位】${locationClean}${target.mnemonic ? ` ｜ 【原诀】${target.mnemonic}` : ''}`,
+    sourceItems,
   };
 }
 
+// ================= 2. MULTI-SELECT QUESTION (多选题) =================
+function buildMultiSelectQuestion(
+  subject: 'herbs' | 'formulas' | 'acupoints',
+  prioritizedPool: Array<HerbItem | FormulaItem | AcupointItem>,
+  qIdx: number
+): MultiSelectQuestion | null {
+  const fullPool: Array<HerbItem | FormulaItem | AcupointItem> =
+    subject === 'herbs'
+      ? HERB_DATABASE
+      : subject === 'formulas'
+      ? FORMULA_DATABASE
+      : ACUPOINT_DATABASE;
+
+  // Pick a category anchored on one of the top prioritized items
+  const anchor = prioritizedPool[0];
+  if (!anchor?.category) return null;
+  const targetCat = anchor.category;
+  const catItems = prioritizedPool.filter((i) => i.category === targetCat);
+  if (catItems.length < 2) return null;
+
+  const desiredCorrectCount =
+    catItems.length >= 3 && Math.random() > 0.45 ? 3 : 2;
+  const correctItems = catItems.slice(0, desiredCorrectCount);
+  const correctNames = new Set(correctItems.map((i) => i.name));
+
+  const otherItems = shuffle(
+    fullPool.filter((i) => i.category !== targetCat && !correctNames.has(i.name))
+  ).slice(0, 4 - correctItems.length);
+
+  if (otherItems.length < 4 - correctItems.length) return null;
+
+  const combined = shuffle([...correctItems, ...otherItems]);
+  const correctIndices: number[] = [];
+  combined.forEach((item, idx) => {
+    if (correctNames.has(item.name)) correctIndices.push(idx);
+  });
+
+  const subjectMeta =
+    subject === 'herbs'
+      ? {
+          badge: '🌿 中药多选 · 治法归类',
+          prompt: `【多选】以下哪些中药属于「${targetCat}」？`,
+        }
+      : subject === 'formulas'
+      ? {
+          badge: '🍵 方剂多选 · 方类甄别',
+          prompt: `【多选】以下哪些名方归属于「${targetCat}」？`,
+        }
+      : {
+          badge: '📍 针灸多选 · 经脉辨穴',
+          prompt: `【多选】以下哪些穴位归属于「${targetCat}」？`,
+        };
+
+  return {
+    id: `ms-${subject}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
+    kind: 'multi_select',
+    subject,
+    badge: subjectMeta.badge,
+    prompt: subjectMeta.prompt,
+    subHint: `共有 ${correctIndices.length} 个正确选项，多选或漏选均不得分`,
+    options: combined.map((i) => i.name),
+    correctIndices,
+    explanationTitle: `正确选项：${correctItems.map((i) => i.name).join('、')}`,
+    explanationBody: combined
+      .map((i) => `${i.name}（${i.category}）`)
+      .join(' ｜ '),
+    sourceItems: correctItems.map((i) => ({ subject, id: i.id })),
+  };
+}
+
+// ================= 3. CLOZE CHIPS (核心词句挖空填词) =================
+function buildClozeChipsQuestion(
+  subject: 'herbs' | 'formulas' | 'acupoints',
+  prioritizedPool: Array<HerbItem | FormulaItem | AcupointItem>,
+  qIdx: number
+): ClozeChipsQuestion | null {
+  if (subject === 'herbs') {
+    const target = (prioritizedPool as HerbItem[]).find((h) => {
+      const chunks = cleanText(h.efficacy)
+        .split(/[，、；。,]+/)
+        .map((c) => c.trim())
+        .filter((c) => c.length >= 2 && c.length <= 6);
+      return chunks.length >= 3;
+    });
+    if (!target) return null;
+
+    const eff = cleanText(target.efficacy);
+    const parts = eff.split(/([，、；。,])/);
+    const phrasePositions: number[] = [];
+    parts.forEach((p, idx) => {
+      const trimmed = p.trim();
+      if (
+        trimmed.length >= 2 &&
+        trimmed.length <= 6 &&
+        !/^[，、；。,]+$/.test(trimmed)
+      ) {
+        phrasePositions.push(idx);
+      }
+    });
+    if (phrasePositions.length < 2) return null;
+
+    const pickedPos = shuffle(phrasePositions)
+      .slice(0, 2)
+      .sort((a, b) => a - b);
+
+    const answers = pickedPos.map((pos) => parts[pos].trim());
+    const seg0 = parts.slice(0, pickedPos[0]).join('');
+    const seg1 = parts.slice(pickedPos[0] + 1, pickedPos[1]).join('');
+    const seg2 = parts.slice(pickedPos[1] + 1).join('');
+
+    const distractorPhrases: string[] = [];
+    const used = new Set(answers);
+    for (const h of shuffle(HERB_DATABASE)) {
+      if (distractorPhrases.length >= 4) break;
+      if (h.id === target.id) continue;
+      const chunks = cleanText(h.efficacy)
+        .split(/[，、；。,]+/)
+        .map((c) => c.trim())
+        .filter((c) => c.length >= 2 && c.length <= 6);
+      for (const c of shuffle(chunks)) {
+        if (!used.has(c)) {
+          used.add(c);
+          distractorPhrases.push(c);
+          break;
+        }
+      }
+    }
+
+    return {
+      id: `cz-h-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
+      kind: 'cloze_chips',
+      subject: 'herbs',
+      badge: '🌿 核心功效 · 挖空补全',
+      prompt: '点击下方词块，按顺序补全该药材的完整核心功效：',
+      subjectTitle: `${target.name}（${target.natureFlavor} · ${target.category}）`,
+      segments: [seg0, seg1, seg2],
+      answers,
+      chipBank: shuffle([...answers, ...distractorPhrases]),
+      explanationTitle: `${target.name} 核心功效`,
+      explanationBody: `【完整功效】${eff}${target.mnemonic ? ` ｜ 【歌诀】${target.mnemonic}` : ''}`,
+      sourceItems: [{ subject: 'herbs', id: target.id }],
+    };
+  }
+
+  if (subject === 'formulas') {
+    const target = (prioritizedPool as FormulaItem[]).find((f) => {
+      const m = cleanText(f.mnemonic);
+      const clauses = m
+        .split(/[，。；,]+/)
+        .map((c) => c.trim())
+        .filter((c) => c.length >= 4 && c.length <= 9);
+      return clauses.length >= 3;
+    });
+    if (!target) return null;
+
+    const fullMnemonic = cleanText(target.mnemonic);
+    const parts = fullMnemonic.split(/([，。；,])/);
+    const clausePositions: number[] = [];
+    parts.forEach((p, idx) => {
+      const trimmed = p.trim();
+      if (
+        trimmed.length >= 4 &&
+        trimmed.length <= 9 &&
+        !/^[，。；,]+$/.test(trimmed)
+      ) {
+        clausePositions.push(idx);
+      }
+    });
+    if (clausePositions.length < 2) return null;
+
+    const pickedPos = shuffle(clausePositions)
+      .slice(0, 2)
+      .sort((a, b) => a - b);
+
+    const answers = pickedPos.map((pos) => parts[pos].trim());
+    const seg0 = parts.slice(0, pickedPos[0]).join('');
+    const seg1 = parts.slice(pickedPos[0] + 1, pickedPos[1]).join('');
+    const seg2 = parts.slice(pickedPos[1] + 1).join('');
+
+    const distractorClauses: string[] = [];
+    const used = new Set(answers);
+    for (const f of shuffle(FORMULA_DATABASE)) {
+      if (distractorClauses.length >= 4) break;
+      if (f.id === target.id) continue;
+      const clauses = cleanText(f.mnemonic)
+        .split(/[，。；,]+/)
+        .map((c) => c.trim())
+        .filter((c) => c.length >= 4 && c.length <= 9);
+      for (const c of shuffle(clauses)) {
+        if (!used.has(c)) {
+          used.add(c);
+          distractorClauses.push(c);
+          break;
+        }
+      }
+    }
+
+    return {
+      id: `cz-f-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
+      kind: 'cloze_chips',
+      subject: 'formulas',
+      badge: '🍵 经典方歌 · 挖空接龙',
+      prompt: '按顺序点选下方词句，将经典方歌补充完整：',
+      subjectTitle: `${target.name}（${target.category} · ${target.subCategory}）`,
+      segments: [seg0, seg1, seg2],
+      answers,
+      chipBank: shuffle([...answers, ...distractorClauses]),
+      explanationTitle: `${target.name} 完整方歌`,
+      explanationBody: `${fullMnemonic} ｜ 【主治】${Array.isArray(target.indications) ? target.indications.join('；') : target.efficacy}`,
+      sourceItems: [{ subject: 'formulas', id: target.id }],
+    };
+  }
+
+  const target = (prioritizedPool as AcupointItem[]).find((a) => {
+    const loc = cleanText(a.locationText || a.locationHtml);
+    const chunks = loc
+      .split(/[，。；,]+/)
+      .map((c) => c.trim())
+      .filter((c) => c.length >= 3 && c.length <= 12);
+    return chunks.length >= 3;
+  });
+  if (!target) return null;
+
+  const fullLoc = cleanText(target.locationText || target.locationHtml);
+  const parts = fullLoc.split(/([，。；,])/);
+  const chunkPositions: number[] = [];
+  parts.forEach((p, idx) => {
+    const trimmed = p.trim();
+    if (
+      trimmed.length >= 3 &&
+      trimmed.length <= 12 &&
+      !/^[，。；,]+$/.test(trimmed)
+    ) {
+      chunkPositions.push(idx);
+    }
+  });
+  if (chunkPositions.length < 2) return null;
+
+  const pickedPos = shuffle(chunkPositions)
+    .slice(0, 2)
+    .sort((a, b) => a - b);
+
+  const answers = pickedPos.map((pos) => parts[pos].trim());
+  const seg0 = parts.slice(0, pickedPos[0]).join('');
+  const seg1 = parts.slice(pickedPos[0] + 1, pickedPos[1]).join('');
+  const seg2 = parts.slice(pickedPos[1] + 1).join('');
+
+  const distractorChunks: string[] = [];
+  const used = new Set(answers);
+  for (const a of shuffle(ACUPOINT_DATABASE)) {
+    if (distractorChunks.length >= 4) break;
+    if (a.id === target.id) continue;
+    const chunks = cleanText(a.locationText || a.locationHtml)
+      .split(/[，。；,]+/)
+      .map((c) => c.trim())
+      .filter((c) => c.length >= 3 && c.length <= 12);
+    for (const c of shuffle(chunks)) {
+      if (!used.has(c)) {
+        used.add(c);
+        distractorChunks.push(c);
+        break;
+      }
+    }
+  }
+
+  return {
+    id: `cz-a-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
+    kind: 'cloze_chips',
+    subject: 'acupoints',
+    badge: '📍 精准取穴 · 定位填词',
+    prompt: '按顺序点选解剖标志词块，补全该穴位的精准定位：',
+    subjectTitle: `${target.name} ${target.code ? `(${target.code})` : ''} · ${target.category}`,
+    segments: [seg0, seg1, seg2],
+    answers,
+    chipBank: shuffle([...answers, ...distractorChunks]),
+    explanationTitle: `${target.name} 完整定位`,
+    explanationBody: `【定位】${fullLoc}${target.mnemonic ? ` ｜ 【歌诀】${target.mnemonic}` : ''}`,
+    sourceItems: [{ subject: 'acupoints', id: target.id }],
+  };
+}
+
+// ================= 4. TRUE / FALSE CLINICAL TRAP (是非辨误) =================
+function buildTrueFalseQuestion(
+  subject: 'herbs' | 'formulas' | 'acupoints',
+  prioritizedPool: Array<HerbItem | FormulaItem | AcupointItem>,
+  qIdx: number
+): TrueFalseQuestion | null {
+  const isTrue = Math.random() > 0.52;
+
+  if (subject === 'herbs') {
+    const target = prioritizedPool[0] as HerbItem | undefined;
+    if (!target) return null;
+
+    if (isTrue) {
+      return {
+        id: `tf-h-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
+        kind: 'true_false',
+        subject: 'herbs',
+        badge: '🌿 中药辨误 · 精准判断',
+        prompt: '判断下列本草知识点表述是否正确：',
+        statement: `中药「${target.name}」属${target.category}，性味${target.natureFlavor}，核心功效为：${target.efficacy}。`,
+        isTrue: true,
+        explanationTitle: `表述正确 · ${target.name}`,
+        explanationBody: `【归经】${target.channelTropism}${target.mnemonic ? ` ｜ 【歌诀】${target.mnemonic}` : ''}`,
+        sourceItems: [{ subject: 'herbs', id: target.id }],
+      };
+    }
+
+    const sameCatDonor = shuffle(
+      HERB_DATABASE.filter(
+        (h) =>
+          h.id !== target.id &&
+          h.category === target.category &&
+          h.efficacy !== target.efficacy
+      )
+    )[0];
+    const trapDonor =
+      sameCatDonor ||
+      shuffle(
+        HERB_DATABASE.filter(
+          (h) => h.id !== target.id && h.efficacy !== target.efficacy
+        )
+      )[0];
+    if (!trapDonor) return null;
+
+    return {
+      id: `tf-h-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
+      kind: 'true_false',
+      subject: 'herbs',
+      badge: '🌿 中药辨误 · 易混排雷',
+      prompt: '判断下列本草知识点表述是否正确：',
+      statement: `中药「${target.name}」的核心功效为：${trapDonor.efficacy}。`,
+      isTrue: false,
+      explanationTitle: `表述有误 · 移花接木陷阱`,
+      explanationBody: `题干描述的其实是「${trapDonor.name}」的功效！「${target.name}」的真正核心功效为：${target.efficacy}（性味：${target.natureFlavor}）。`,
+      sourceItems: [{ subject: 'herbs', id: target.id }],
+    };
+  }
+
+  if (subject === 'formulas') {
+    const target = prioritizedPool[0] as FormulaItem | undefined;
+    if (!target) return null;
+    const ind = Array.isArray(target.indications)
+      ? target.indications.join('；')
+      : cleanText(target.efficacy);
+
+    if (isTrue) {
+      return {
+        id: `tf-f-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
+        kind: 'true_false',
+        subject: 'formulas',
+        badge: '🍵 方剂辨误 · 精准判断',
+        prompt: '判断下列方剂知识点表述是否正确：',
+        statement: `名方「${target.name}」属${target.category}（${target.subCategory}），临床主治：${truncateText(ind, 48)}。`,
+        isTrue: true,
+        explanationTitle: `表述正确 · ${target.name}`,
+        explanationBody: `【完整方歌】${cleanText(target.mnemonic)}`,
+        sourceItems: [{ subject: 'formulas', id: target.id }],
+      };
+    }
+
+    const trapDonor =
+      shuffle(
+        FORMULA_DATABASE.filter(
+          (f) => f.id !== target.id && f.category === target.category
+        )
+      )[0] || shuffle(FORMULA_DATABASE.filter((f) => f.id !== target.id))[0];
+    if (!trapDonor) return null;
+    const donorInd = Array.isArray(trapDonor.indications)
+      ? trapDonor.indications.join('；')
+      : cleanText(trapDonor.efficacy);
+
+    return {
+      id: `tf-f-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
+      kind: 'true_false',
+      subject: 'formulas',
+      badge: '🍵 方剂辨误 · 证候排雷',
+      prompt: '判断下列方剂知识点表述是否正确：',
+      statement: `名方「${target.name}」的临床主治证候为：${truncateText(donorInd, 48)}。`,
+      isTrue: false,
+      explanationTitle: `表述有误 · 证方错配`,
+      explanationBody: `题干主治实为「${trapDonor.name}」所治！「${target.name}」的真正主治是：${ind}。`,
+      sourceItems: [{ subject: 'formulas', id: target.id }],
+    };
+  }
+
+  const target = prioritizedPool[0] as AcupointItem | undefined;
+  if (!target) return null;
+  const loc = cleanText(target.locationText || target.locationHtml);
+
+  if (isTrue) {
+    return {
+      id: `tf-a-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
+      kind: 'true_false',
+      subject: 'acupoints',
+      badge: '📍 腧穴辨误 · 精准判断',
+      prompt: '判断下列针灸穴位定位与归经是否正确：',
+      statement: `穴位「${target.name}」归属${target.category}，定位为：${truncateText(loc, 58)}。`,
+      isTrue: true,
+      explanationTitle: `表述正确 · ${target.name} (${target.code || target.category})`,
+      explanationBody: `${target.specialProperties ? `【特定穴】${target.specialProperties} ｜ ` : ''}【定位】${loc}`,
+      sourceItems: [{ subject: 'acupoints', id: target.id }],
+    };
+  }
+
+  const wrongMeridian =
+    shuffle(
+      Array.from(new Set(ACUPOINT_DATABASE.map((a) => a.category))).filter(
+        (m) => m !== target.category
+      )
+    )[0] || '足太阳膀胱经';
+
+  return {
+    id: `tf-a-${target.id}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
+    kind: 'true_false',
+    subject: 'acupoints',
+    badge: '📍 腧穴辨误 · 归经排雷',
+    prompt: '判断下列针灸穴位归经表述是否正确：',
+    statement: `穴位「${target.name}」归属于「${wrongMeridian}」，位于${target.subCategory}。`,
+    isTrue: false,
+    explanationTitle: `表述有误 · 归经混淆`,
+    explanationBody: `「${target.name}」${target.code ? `(${target.code})` : ''} 实际归属于「${target.category}」，并非${wrongMeridian}！【定位】${loc}`,
+    sourceItems: [{ subject: 'acupoints', id: target.id }],
+  };
+}
+
+// ================= 5. ODD ONE OUT (慧眼辨异 · 找出不同类) =================
+function buildOddOneOutQuestion(
+  subject: 'herbs' | 'formulas' | 'acupoints',
+  prioritizedPool: Array<HerbItem | FormulaItem | AcupointItem>,
+  qIdx: number
+): OddOneOutQuestion | null {
+  const fullPool: Array<HerbItem | FormulaItem | AcupointItem> =
+    subject === 'herbs'
+      ? HERB_DATABASE
+      : subject === 'formulas'
+      ? FORMULA_DATABASE
+      : ACUPOINT_DATABASE;
+
+  const anchor = prioritizedPool[0];
+  if (!anchor?.category) return null;
+  const majorityCat = anchor.category;
+
+  const sameCatList = prioritizedPool.filter((i) => i.category === majorityCat);
+  if (sameCatList.length < 3) return null;
+
+  const threeSame = sameCatList.slice(0, 3);
+  const intruder = shuffle(
+    fullPool.filter((x) => x.category !== majorityCat)
+  )[0];
+  if (!intruder) return null;
+
+  const mixed = shuffle([...threeSame, intruder]);
+  const correctIndex = mixed.findIndex((x) => x.id === intruder.id);
+
+  const badge =
+    subject === 'herbs'
+      ? '🌿 慧眼辨异 · 药类甄别'
+      : subject === 'formulas'
+      ? '🍵 慧眼辨异 · 方剂归类'
+      : '📍 慧眼辨异 · 经脉归属';
+
+  const prompt =
+    subject === 'herbs'
+      ? '以下 4 味中药中，哪一味的治法分类与其余 3 味不同？'
+      : subject === 'formulas'
+      ? '以下 4 首名方中，哪一首的治法大类与其余 3 首不同？'
+      : '以下 4 个穴位中，哪一个所属经脉与其余 3 个不同？';
+
+  return {
+    id: `odd-${subject}-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
+    kind: 'odd_one_out',
+    subject,
+    badge,
+    prompt,
+    options: mixed.map((item) => ({
+      label: item.name,
+      meta:
+        'pinyin' in item && item.pinyin
+          ? item.pinyin
+          : 'source' in item && item.source
+          ? item.source
+          : undefined,
+    })),
+    correctIndex,
+    explanationTitle: `不同类的是：${intruder.name}（${intruder.category}）`,
+    explanationBody: `其余 3 项（${threeSame.map((i) => i.name).join('、')}）均归属于「${majorityCat}」，而「${intruder.name}」属于「${intruder.category}」。`,
+    sourceItems: mixed.map((i) => ({ subject, id: i.id })),
+  };
+}
+
+// ================= 6. MIXED 3-SUBJECT MATCH PAIRS =================
 function buildMixedMatchQuestion(
   herbs: HerbItem[],
   formulas: FormulaItem[],
   acupoints: AcupointItem[],
   qIdx: number
 ): MatchPairsQuestion | null {
-  const pickedHerbs = shuffle(herbs).slice(0, 2);
-  const pickedFormulas = shuffle(formulas).slice(0, 1);
-  const pickedAcupoints = shuffle(acupoints).slice(0, 1);
+  const pickedHerbs = herbs.slice(0, 2);
+  const pickedFormulas = formulas.slice(0, 2);
+  const pickedAcupoints = acupoints.slice(0, 2);
 
   const pairs: MatchPairItem[] = [];
   const usedRight = new Set<string>();
 
   const addPair = (
     id: string,
+    itemId: string,
     subject: 'herbs' | 'formulas' | 'acupoints',
     left: string,
     right: string
   ) => {
-    const cleanRight = truncateText(right, 20);
+    const cleanRight = truncateText(right, 22);
     if (!left || !cleanRight || usedRight.has(cleanRight)) return;
     usedRight.add(cleanRight);
-    pairs.push({ id, subject, left, right: cleanRight });
+    pairs.push({ id, itemId, subject, left, right: cleanRight });
   };
 
   if (pickedHerbs[0]) {
     addPair(
       `mp-h-${pickedHerbs[0].id}`,
+      pickedHerbs[0].id,
       'herbs',
       pickedHerbs[0].name,
       pickedHerbs[0].efficacy
@@ -632,6 +1047,7 @@ function buildMixedMatchQuestion(
       : pickedFormulas[0].efficacy;
     addPair(
       `mp-f-${pickedFormulas[0].id}`,
+      pickedFormulas[0].id,
       'formulas',
       pickedFormulas[0].name,
       ind || pickedFormulas[0].category
@@ -640,118 +1056,408 @@ function buildMixedMatchQuestion(
   if (pickedAcupoints[0]) {
     addPair(
       `mp-a-${pickedAcupoints[0].id}`,
+      pickedAcupoints[0].id,
       'acupoints',
       pickedAcupoints[0].name,
-      pickedAcupoints[0].specialProperties || pickedAcupoints[0].category
+      pickedAcupoints[0].specialProperties ||
+        truncateText(
+          pickedAcupoints[0].locationText || pickedAcupoints[0].category,
+          22
+        )
     );
   }
   if (pickedHerbs[1] && pairs.length < 4) {
     addPair(
       `mp-h2-${pickedHerbs[1].id}`,
+      pickedHerbs[1].id,
       'herbs',
       pickedHerbs[1].name,
       pickedHerbs[1].efficacy
     );
   }
+  if (pickedAcupoints[1] && pairs.length < 4) {
+    addPair(
+      `mp-a2-${pickedAcupoints[1].id}`,
+      pickedAcupoints[1].id,
+      'acupoints',
+      pickedAcupoints[1].name,
+      pickedAcupoints[1].category
+    );
+  }
 
-  // Fill to 4 pairs if needed from remaining acupoints/formulas
-  if (pairs.length < 4) {
-    for (const f of shuffle(formulas)) {
-      if (pairs.length >= 4) break;
-      if (pairs.some((p) => p.left === f.name)) continue;
-      const ind = Array.isArray(f.indications) ? f.indications[0] : f.efficacy;
-      addPair(`mp-fx-${f.id}`, 'formulas', f.name, ind || f.subCategory);
+  if (pairs.length < 4) return null;
+
+  const finalPairs = pairs.slice(0, 4);
+  return {
+    id: `mp-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
+    kind: 'match_pairs',
+    subject: 'mixed',
+    badge: '✨ 药方穴合参 · 连线配对',
+    prompt: '将左侧的中药、方剂、穴位与右侧对应的核心功效/主治/定位准确配对：',
+    pairs: finalPairs,
+    explanationTitle: '三科配对全部完成！',
+    explanationBody: finalPairs.map((p) => `${p.left} → ${p.right}`).join(' ｜ '),
+    sourceItems: finalPairs.map((p) => ({ subject: p.subject, id: p.itemId })),
+  };
+}
+
+/**
+ * Generates a 15-question Daily Trial deck combining Herbs, Formulas, and Acupoints
+ * across all 6 high-discriminability question formats, prioritizing uncovered items
+ * to steadily advance the user's global 3-subject progress bar.
+ */
+export function generateDailyTrialQuestions(
+  coveredIds?: {
+    herbs: Set<string>;
+    formulas: Set<string>;
+    acupoints: Set<string>;
+  },
+  questionCount = DAILY_TRIAL_QUESTION_COUNT
+): ChallengeQuestion[] {
+  const herbDeck = prioritizeDeck(HERB_DATABASE, coveredIds?.herbs);
+  const formulaDeck = prioritizeDeck(FORMULA_DATABASE, coveredIds?.formulas);
+  const acupointDeck = prioritizeDeck(ACUPOINT_DATABASE, coveredIds?.acupoints);
+
+  let hCursor = 0;
+  let fCursor = 0;
+  let aCursor = 0;
+
+  const nextHerbs = (n: number) => {
+    const res: HerbItem[] = [];
+    for (let k = 0; k < n; k++) {
+      res.push(herbDeck[hCursor % herbDeck.length]);
+      hCursor++;
     }
+    return res;
+  };
+  const nextFormulas = (n: number) => {
+    const res: FormulaItem[] = [];
+    for (let k = 0; k < n; k++) {
+      res.push(formulaDeck[fCursor % formulaDeck.length]);
+      fCursor++;
+    }
+    return res;
+  };
+  const nextAcupoints = (n: number) => {
+    const res: AcupointItem[] = [];
+    for (let k = 0; k < n; k++) {
+      res.push(acupointDeck[aCursor % acupointDeck.length]);
+      aCursor++;
+    }
+    return res;
+  };
+
+  // 15-question varied blueprint spanning all 6 formats
+  const formatSequence: Array<
+    'single' | 'cloze' | 'true_false' | 'multi' | 'match' | 'odd_one_out'
+  > = [
+    'single',
+    'cloze',
+    'true_false',
+    'multi',
+    'match',
+    'single',
+    'odd_one_out',
+    'cloze',
+    'true_false',
+    'match',
+    'single',
+    'multi',
+    'cloze',
+    'odd_one_out',
+    'true_false',
+  ];
+
+  const subjectsOrder: Array<'herbs' | 'formulas' | 'acupoints'> = shuffle([
+    'herbs',
+    'formulas',
+    'acupoints',
+  ]);
+
+  const questions: ChallengeQuestion[] = [];
+
+  for (let i = 0; i < questionCount; i++) {
+    const fmt = formatSequence[i % formatSequence.length];
+    const subject = subjectsOrder[i % 3];
+
+    let generated: ChallengeQuestion | null = null;
+
+    if (fmt === 'match') {
+      generated = buildMixedMatchQuestion(
+        nextHerbs(2),
+        nextFormulas(2),
+        nextAcupoints(2),
+        i
+      );
+    } else {
+      const slice =
+        subject === 'herbs'
+          ? herbDeck.slice(hCursor).concat(herbDeck.slice(0, hCursor))
+          : subject === 'formulas'
+          ? formulaDeck.slice(fCursor).concat(formulaDeck.slice(0, fCursor))
+          : acupointDeck.slice(aCursor).concat(acupointDeck.slice(0, aCursor));
+
+      if (fmt === 'cloze') {
+        generated = buildClozeChipsQuestion(subject, slice, i);
+      } else if (fmt === 'multi') {
+        generated = buildMultiSelectQuestion(subject, slice, i);
+      } else if (fmt === 'true_false') {
+        generated = buildTrueFalseQuestion(subject, slice, i);
+      } else if (fmt === 'odd_one_out') {
+        generated = buildOddOneOutQuestion(subject, slice, i);
+      }
+
+      if (generated) {
+        if (subject === 'herbs') hCursor += 2;
+        else if (subject === 'formulas') fCursor += 2;
+        else aCursor += 2;
+      }
+    }
+
+    if (!generated) {
+      if (subject === 'herbs') {
+        const [target] = nextHerbs(1);
+        generated = buildHerbSingle(target, i, i);
+      } else if (subject === 'formulas') {
+        const [target] = nextFormulas(1);
+        generated = buildFormulaSingle(target, i, i);
+      } else {
+        const [target] = nextAcupoints(1);
+        generated = buildAcupointSingle(target, i, i);
+      }
+    }
+
+    questions.push(generated);
+  }
+
+  return questions;
+}
+
+// ================= MASTERED KNOWLEDGE REVIEW QUIZ GENERATOR =================
+function buildMasteredMatchQuestion(
+  herbs: HerbItem[],
+  formulas: FormulaItem[],
+  acupoints: AcupointItem[],
+  qIdx: number
+): MatchPairsQuestion | null {
+  const candidates: Array<{
+    id: string;
+    itemId: string;
+    subject: 'herbs' | 'formulas' | 'acupoints';
+    left: string;
+    right: string;
+  }> = [];
+
+  herbs.forEach((h) => {
+    candidates.push({
+      id: `rmp-h-${h.id}`,
+      itemId: h.id,
+      subject: 'herbs',
+      left: h.name,
+      right: h.efficacy,
+    });
+  });
+  formulas.forEach((f) => {
+    const ind = Array.isArray(f.indications) ? f.indications[0] : f.efficacy;
+    candidates.push({
+      id: `rmp-f-${f.id}`,
+      itemId: f.id,
+      subject: 'formulas',
+      left: f.name,
+      right: ind || f.efficacy || f.category,
+    });
+  });
+  acupoints.forEach((a) => {
+    candidates.push({
+      id: `rmp-a-${a.id}`,
+      itemId: a.id,
+      subject: 'acupoints',
+      left: a.name,
+      right:
+        a.specialProperties ||
+        truncateText(a.locationText || a.category, 22),
+    });
+  });
+
+  const shuffled = shuffle(candidates);
+  const pairs: MatchPairItem[] = [];
+  const usedLeft = new Set<string>();
+  const usedRight = new Set<string>();
+
+  for (const c of shuffled) {
+    if (pairs.length >= 4) break;
+    const cleanRight = truncateText(c.right, 22);
+    if (!c.left || !cleanRight) continue;
+    if (usedLeft.has(c.left) || usedRight.has(cleanRight)) continue;
+    usedLeft.add(c.left);
+    usedRight.add(cleanRight);
+    pairs.push({
+      id: c.id,
+      itemId: c.itemId,
+      subject: c.subject,
+      left: c.left,
+      right: cleanRight,
+    });
   }
 
   if (pairs.length < 4) return null;
 
   return {
-    id: `match-${qIdx}-${Date.now()}`,
+    id: `rmp-${qIdx}-${Math.random().toString(36).slice(2, 6)}`,
     kind: 'match_pairs',
     subject: 'mixed',
-    badge: '✨ 三科综合连线 · 药方穴合参',
-    prompt: '将左侧的中药、方剂、穴位与右侧对应的功效/主治/经脉配对：',
-    pairs: pairs.slice(0, 4),
-    explanationTitle: '三科配对全部完成！',
-    explanationBody: pairs
-      .slice(0, 4)
-      .map((p) => `${p.left} → ${p.right}`)
-      .join(' ｜ '),
+    badge: '✨ 温故连线 · 已学配对',
+    prompt: '将左侧已掌握的知识点与右侧对应的功效/主治/定位准确配对：',
+    pairs,
+    explanationTitle: '已学知识点配对完成！',
+    explanationBody: pairs.map((p) => `${p.left} → ${p.right}`).join(' ｜ '),
+    sourceItems: pairs.map((p) => ({ subject: p.subject, id: p.itemId })),
   };
 }
 
-function filterPool<T extends { category: string; subCategory?: string }>(
-  all: T[],
-  keywords: string[],
-  minCount: number
-): T[] {
-  if (keywords.length === 0) return all;
-  const matched = all.filter((item) =>
-    keywords.some(
-      (kw) =>
-        item.category.includes(kw) ||
-        (item.subCategory && item.subCategory.includes(kw))
-    )
-  );
-  return matched.length >= minCount ? matched : all;
-}
-
-export function generateStageQuestions(
-  stage: ChallengeStageConfig
+/**
+ * Generates an active-recall review quiz strictly from the user's already-mastered
+ * knowledge points across herbs, formulas, and acupoints.
+ */
+export function generateMasteredReviewQuestions(
+  coveredIds: {
+    herbs: Set<string>;
+    formulas: Set<string>;
+    acupoints: Set<string>;
+  },
+  maxQuestions = DAILY_TRIAL_QUESTION_COUNT,
+  subjectFilter: 'all' | 'herbs' | 'formulas' | 'acupoints' = 'all'
 ): ChallengeQuestion[] {
-  const herbPool = filterPool(HERB_DATABASE, stage.herbKeywords, 6);
-  const formulaPool = filterPool(FORMULA_DATABASE, stage.formulaKeywords, 6);
-  const acupointPool = filterPool(ACUPOINT_DATABASE, stage.acupointKeywords, 6);
+  const masteredHerbs =
+    subjectFilter === 'all' || subjectFilter === 'herbs'
+      ? shuffle(HERB_DATABASE.filter((h) => coveredIds.herbs.has(h.id)))
+      : [];
+  const masteredFormulas =
+    subjectFilter === 'all' || subjectFilter === 'formulas'
+      ? shuffle(FORMULA_DATABASE.filter((f) => coveredIds.formulas.has(f.id)))
+      : [];
+  const masteredAcupoints =
+    subjectFilter === 'all' || subjectFilter === 'acupoints'
+      ? shuffle(ACUPOINT_DATABASE.filter((a) => coveredIds.acupoints.has(a.id)))
+      : [];
 
-  const selectedHerbs = shuffle(herbPool);
-  const selectedFormulas = shuffle(formulaPool);
-  const selectedAcupoints = shuffle(acupointPool);
+  const totalMastered =
+    masteredHerbs.length + masteredFormulas.length + masteredAcupoints.length;
+  if (totalMastered === 0) return [];
+
+  const questionCount = Math.min(maxQuestions, totalMastered);
+
+  const availableSubjects: Array<'herbs' | 'formulas' | 'acupoints'> = [];
+  if (masteredHerbs.length > 0) availableSubjects.push('herbs');
+  if (masteredFormulas.length > 0) availableSubjects.push('formulas');
+  if (masteredAcupoints.length > 0) availableSubjects.push('acupoints');
+
+  const shuffledSubjects = shuffle(availableSubjects);
+
+  let hCursor = 0;
+  let fCursor = 0;
+  let aCursor = 0;
+
+  const formatSequence: Array<
+    'single' | 'cloze' | 'true_false' | 'multi' | 'match' | 'odd_one_out'
+  > = [
+    'single',
+    'cloze',
+    'true_false',
+    'match',
+    'multi',
+    'single',
+    'odd_one_out',
+    'cloze',
+    'true_false',
+    'match',
+    'single',
+    'multi',
+    'cloze',
+    'odd_one_out',
+    'true_false',
+  ];
 
   const questions: ChallengeQuestion[] = [];
 
-  // Reserve 1 slot for a mixed 3-subject match-pairs question (or 2 on Boss stages)
-  const matchCount = stage.isBoss ? 2 : 1;
-  const singleCount = Math.max(3, stage.questionCount - matchCount);
+  for (let i = 0; i < questionCount; i++) {
+    const fmt = formatSequence[i % formatSequence.length];
 
-  // Interleave herbs -> formulas -> acupoints evenly
-  let hIdx = 0;
-  let fIdx = 0;
-  let aIdx = 0;
-
-  for (let i = 0; i < singleCount; i++) {
-    const slot = i % 3;
-    if (slot === 0) {
-      const herb = selectedHerbs[hIdx % selectedHerbs.length];
-      questions.push(buildHerbQuestion(herb, herbPool, hIdx, i));
-      hIdx++;
-    } else if (slot === 1) {
-      const formula = selectedFormulas[fIdx % selectedFormulas.length];
-      questions.push(buildFormulaQuestion(formula, formulaPool, fIdx, i));
-      fIdx++;
-    } else {
-      const acupoint = selectedAcupoints[aIdx % selectedAcupoints.length];
-      questions.push(buildAcupointQuestion(acupoint, acupointPool, aIdx, i));
-      aIdx++;
+    // Pick a subject that still has unvisited items if possible, otherwise rotate
+    let subject = shuffledSubjects[i % shuffledSubjects.length];
+    const hasRemaining = (s: 'herbs' | 'formulas' | 'acupoints') => {
+      if (s === 'herbs') return hCursor < masteredHerbs.length;
+      if (s === 'formulas') return fCursor < masteredFormulas.length;
+      return aCursor < masteredAcupoints.length;
+    };
+    if (!hasRemaining(subject)) {
+      const nextAvail = shuffledSubjects.find((s) => hasRemaining(s));
+      if (nextAvail) subject = nextAvail;
     }
-  }
 
-  // Insert Match Pairs questions cleanly in the middle / near end
-  for (let m = 0; m < matchCount; m++) {
-    const matchQ = buildMixedMatchQuestion(
-      selectedHerbs.slice(hIdx),
-      selectedFormulas.slice(fIdx),
-      selectedAcupoints.slice(aIdx),
-      singleCount + m
-    );
-    if (matchQ) {
-      const insertPos = Math.min(
-        questions.length,
-        m === 0 ? Math.floor(questions.length / 2) : questions.length
+    let generated: ChallengeQuestion | null = null;
+
+    if (fmt === 'match' && totalMastered >= 4) {
+      generated = buildMasteredMatchQuestion(
+        masteredHerbs,
+        masteredFormulas,
+        masteredAcupoints,
+        i
       );
-      questions.splice(insertPos, 0, matchQ);
+    } else {
+      const slice =
+        subject === 'herbs'
+          ? masteredHerbs
+              .slice(hCursor % masteredHerbs.length)
+              .concat(masteredHerbs.slice(0, hCursor % masteredHerbs.length))
+          : subject === 'formulas'
+          ? masteredFormulas
+              .slice(fCursor % masteredFormulas.length)
+              .concat(
+                masteredFormulas.slice(0, fCursor % masteredFormulas.length)
+              )
+          : masteredAcupoints
+              .slice(aCursor % masteredAcupoints.length)
+              .concat(
+                masteredAcupoints.slice(0, aCursor % masteredAcupoints.length)
+              );
+
+      if (fmt === 'cloze') {
+        generated = buildClozeChipsQuestion(subject, slice, i);
+      } else if (fmt === 'true_false') {
+        generated = buildTrueFalseQuestion(subject, slice, i);
+      } else if (fmt === 'multi' && slice.length >= 2) {
+        generated = buildMultiSelectQuestion(subject, slice, i);
+      } else if (fmt === 'odd_one_out' && slice.length >= 3) {
+        generated = buildOddOneOutQuestion(subject, slice, i);
+      }
+
+      if (generated) {
+        if (subject === 'herbs') hCursor += 1;
+        else if (subject === 'formulas') fCursor += 1;
+        else aCursor += 1;
+      }
     }
+
+    if (!generated) {
+      if (subject === 'herbs') {
+        const target = masteredHerbs[hCursor % masteredHerbs.length];
+        hCursor += 1;
+        generated = buildHerbSingle(target, i, i);
+      } else if (subject === 'formulas') {
+        const target = masteredFormulas[fCursor % masteredFormulas.length];
+        fCursor += 1;
+        generated = buildFormulaSingle(target, i, i);
+      } else {
+        const target = masteredAcupoints[aCursor % masteredAcupoints.length];
+        aCursor += 1;
+        generated = buildAcupointSingle(target, i, i);
+      }
+    }
+
+    questions.push(generated);
   }
 
   return questions;
 }
+

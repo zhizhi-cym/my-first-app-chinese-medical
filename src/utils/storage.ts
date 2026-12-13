@@ -94,6 +94,7 @@ export const DEFAULT_USER_STATS: UserStats = {
   totalMinutesStudied: 0,
   totalCardsLearned: 0,
   totalReviewsDone: 0,
+  totalChallengesCompleted: 0,
   xp: 0,
 };
 
@@ -207,7 +208,9 @@ export function saveSoundEnabled(enabled: boolean): void {
 export function performDailyCheckIn(
   minutesSpent: number,
   newCards: number,
-  reviewCards: number
+  reviewCards: number,
+  challengesCompleted = 0,
+  bonusXp = 0
 ): { stats: UserStats; isNewCheckInToday: boolean } {
   const today = getTodayString();
   const currentStats = loadUserStats();
@@ -235,7 +238,11 @@ export function performDailyCheckIn(
   }
 
   const longestStreak = Math.max(currentStats.longestStreak, newCurrentStreak);
-  const xpEarned = isNewCheckInToday ? 1 + newCards * 5 + reviewCards * 2 : newCards * 5 + reviewCards * 2;
+  const xpEarned =
+    (isNewCheckInToday ? 1 : 0) +
+    newCards * 5 +
+    reviewCards * 2 +
+    Math.max(0, bonusXp);
 
   const updatedStats: UserStats = {
     currentStreak: newCurrentStreak,
@@ -245,6 +252,8 @@ export function performDailyCheckIn(
     totalMinutesStudied: currentStats.totalMinutesStudied + minutesSpent,
     totalCardsLearned: currentStats.totalCardsLearned + newCards,
     totalReviewsDone: currentStats.totalReviewsDone + reviewCards,
+    totalChallengesCompleted:
+      (currentStats.totalChallengesCompleted || 0) + challengesCompleted,
     xp: currentStats.xp + xpEarned,
   };
 
@@ -259,6 +268,7 @@ export function performDailyCheckIn(
     newCardsCount: 0,
     reviewCardsCount: 0,
     totalCardsReviewed: 0,
+    challengesCompleted: 0,
   };
 
   saveDailyRecord({
@@ -268,6 +278,8 @@ export function performDailyCheckIn(
     newCardsCount: existingToday.newCardsCount + newCards,
     reviewCardsCount: existingToday.reviewCardsCount + reviewCards,
     totalCardsReviewed: existingToday.totalCardsReviewed + newCards + reviewCards,
+    challengesCompleted:
+      (existingToday.challengesCompleted || 0) + challengesCompleted,
   });
 
   return { stats: updatedStats, isNewCheckInToday };
@@ -400,7 +412,12 @@ export const DEFAULT_CHALLENGE_PROGRESS: ChallengeProgress = {
   unlockedStageId: 1,
   stages: {},
   totalChallengesCleared: 0,
-  dailyMixClearedCount: 0,
+  bestAccuracy: 0,
+  masteredIds: {
+    herbs: [],
+    formulas: [],
+    acupoints: [],
+  },
 };
 
 export function loadChallengeProgress(): ChallengeProgress {
@@ -412,7 +429,12 @@ export function loadChallengeProgress(): ChallengeProgress {
       unlockedStageId: Math.max(1, parsed.unlockedStageId || 1),
       stages: parsed.stages || {},
       totalChallengesCleared: parsed.totalChallengesCleared || 0,
-      dailyMixClearedCount: parsed.dailyMixClearedCount || 0,
+      bestAccuracy: parsed.bestAccuracy || 0,
+      masteredIds: {
+        herbs: Array.isArray(parsed.masteredIds?.herbs) ? parsed.masteredIds!.herbs : [],
+        formulas: Array.isArray(parsed.masteredIds?.formulas) ? parsed.masteredIds!.formulas : [],
+        acupoints: Array.isArray(parsed.masteredIds?.acupoints) ? parsed.masteredIds!.acupoints : [],
+      },
     };
   } catch (e) {
     console.error('Failed to load challenge progress:', e);

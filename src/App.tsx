@@ -144,6 +144,32 @@ export default function App() {
     []
   );
 
+  // Handle completing a challenge stage (also counts as daily check-in and records completed count)
+  const handleCompleteChallengeCheckIn = useCallback(
+    (minutesSpent: number, questionsReviewed: number, xpEarned: number) => {
+      const { stats, isNewCheckInToday } = performDailyCheckIn(
+        minutesSpent,
+        0,
+        questionsReviewed,
+        1,
+        xpEarned
+      );
+
+      setUserStats(stats);
+      setDailyRecords(loadDailyRecords());
+
+      if (isNewCheckInToday) {
+        setCelebrationData({
+          sessionMinutes: minutesSpent,
+          newCount: 0,
+          reviewCount: questionsReviewed,
+        });
+        setIsCelebrationOpen(true);
+      }
+    },
+    []
+  );
+
   // Start study session with today's schedule
   const handleStartStudy = useCallback(() => {
     const queue: Array<{ herb: AnyStudyCard; isNew: boolean }> = [];
@@ -244,7 +270,9 @@ export default function App() {
         )}
 
         {activeTab === 'challenge' && (
-          <ChallengeArena onStatsUpdated={(stats) => setUserStats(stats)} />
+          <ChallengeArena
+            onCompleteChallengeCheckIn={handleCompleteChallengeCheckIn}
+          />
         )}
 
         {activeTab === 'study' && (

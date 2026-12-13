@@ -580,10 +580,6 @@ export const StudySession: React.FC<StudySessionProps> = ({
                 <span>未背过 · 预览中</span>
               </span>
             )}
-
-            <span className="text-[11px] text-stone-500 hidden sm:inline">
-              左右滑动或按 ← → 切换卡片
-            </span>
           </div>
 
           {firstUngradedIndex !== -1 && safeIndex !== firstUngradedIndex && (
@@ -740,25 +736,19 @@ export const StudySession: React.FC<StudySessionProps> = ({
                 type="button"
                 onClick={() => setIsDictationOpen(true)}
                 className="py-4 px-5 rounded-2xl font-serif font-bold text-sm sm:text-base bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 shadow-sm flex items-center justify-center gap-2 transition-all shrink-0 hover:scale-[1.02] active:scale-95 cursor-pointer"
-                title="默写核心功效并智能比对答案 (快捷键 W)"
+                title="默写核心功效并智能比对答案"
               >
                 <PenTool size={18} />
                 <span>默写自测</span>
-                <kbd className="hidden sm:inline-block text-[10px] bg-white px-1.5 py-0.5 rounded text-amber-800 font-mono border border-amber-300">
-                  W
-                </kbd>
               </button>
             )}
 
             <button
               type="button"
               onClick={handleFlip}
-              className="flex-1 py-4 px-6 rounded-2xl font-serif font-bold text-base sm:text-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-md flex items-center justify-center gap-3 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
+              className="flex-1 py-4 px-6 rounded-2xl font-serif font-bold text-base sm:text-lg bg-emerald-600 hover:bg-emerald-700 text-white shadow-md flex items-center justify-center gap-2 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
             >
               <span>查看答案</span>
-              <kbd className="hidden sm:inline-block text-xs bg-emerald-700 px-2 py-0.5 rounded text-emerald-100 font-mono">
-                Space
-              </kbd>
             </button>
           </div>
         ) : (

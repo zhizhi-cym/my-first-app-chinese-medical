@@ -229,15 +229,17 @@ export const DailyDashboard: React.FC<DailyDashboardProps> = ({
               <Trophy size={22} />
             </div>
             <div>
-              <div className="font-serif font-extrabold text-stone-900 text-base flex items-center gap-2">
-                <span>中医三科过关挑战</span>
+              <div className="font-serif font-extrabold text-stone-900 text-base flex flex-wrap items-center gap-2">
+                <span>过关挑战</span>
                 <span className="text-[11px] font-sans font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                  12 关 + 每日试炼
+                  每日试炼 · 15 题
                 </span>
+                {(userStats.totalChallengesCompleted || 0) > 0 && (
+                  <span className="text-[11px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    已完成 {userStats.totalChallengesCompleted} 次
+                  </span>
+                )}
               </div>
-              <p className="text-xs text-stone-600 mt-0.5">
-                🌿 中药 + 🍵 方剂 + 📍 针灸穴位 混合闯关 · 含红心体力、连击与三科连线配对
-              </p>
             </div>
           </div>
 

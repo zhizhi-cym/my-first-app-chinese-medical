@@ -108,6 +108,7 @@ export interface DailyRecord {
   newCardsCount: number;
   reviewCardsCount: number;
   totalCardsReviewed: number;
+  challengesCompleted?: number;
 }
 
 export interface UserStats {
@@ -118,6 +119,7 @@ export interface UserStats {
   totalMinutesStudied: number;
   totalCardsLearned: number;
   totalReviewsDone: number;
+  totalChallengesCompleted?: number;
   xp: number;
 }
 
@@ -157,9 +159,14 @@ export interface ChallengeStageRecord {
 }
 
 export interface ChallengeProgress {
-  unlockedStageId: number; // 1..12
+  unlockedStageId: number;
   stages: Record<number, ChallengeStageRecord>;
   totalChallengesCleared: number;
-  dailyMixClearedCount: number;
+  bestAccuracy?: number;
+  masteredIds?: {
+    herbs: string[];
+    formulas: string[];
+    acupoints: string[];
+  };
 }
 
